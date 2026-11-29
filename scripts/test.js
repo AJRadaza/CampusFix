@@ -69,6 +69,7 @@ try {
     DB_NAME: dbName,
     DEMO_SEED: 'true',
     DEMO_PASSWORD: demoPassword,
+    MAIL_PROVIDER: 'local',
   };
   const seed = spawnSync(process.execPath, [fileURLToPath(new URL('./seed.js', import.meta.url))], {
     env: { ...common, DB_USER: process.env.DB_ADMIN_USER || 'root', DB_PASSWORD: adminPassword },
@@ -82,6 +83,7 @@ try {
       '--test-concurrency=1',
       fileURLToPath(new URL('../server/test/integration.test.js', import.meta.url)),
       fileURLToPath(new URL('../server/test/workflow.test.js', import.meta.url)),
+      fileURLToPath(new URL('../server/test/mail.test.js', import.meta.url)),
     ],
     { env: { ...common, DB_USER: dbUser, DB_PASSWORD: password }, stdio: 'inherit' },
   );

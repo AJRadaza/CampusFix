@@ -288,6 +288,36 @@ test('password reset tokens are single-use and revoke existing sessions', async 
     .send({ token, password: process.env.DEMO_PASSWORD });
   assert.equal(reuse.status, 400);
 });
+test('mail provider failure removes the reset grant and keeps a neutral response', async (t) => {
+  for (const [key, value] of Object.entries({
+    MAIL_PROVIDER: 'brevo',
+    BREVO_API_KEY: 'isolated-test-key',
+    MAIL_FROM: 'sender@example.test',
+  })) {
+    const previous = process.env[key];
+    process.env[key] = value;
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+  }
+  const delivery = t.mock.method(
+    globalThis,
+    'fetch',
+    async () => new Response('Unavailable', { status: 503 }),
+  );
+  const response = await request(app)
+    .post('/api/auth/forgot-password')
+    .send({ email: outsider.user.email });
+  assert.equal(response.status, 200);
+  assert(response.body.message.startsWith('If an active account matches'));
+  const [[row]] = await pool.execute(
+    'SELECT COUNT(*) AS count FROM password_resets WHERE user_id=? AND used_at IS NULL',
+    [outsider.user.id],
+  );
+  assert.equal(row.count, 0);
+  assert.equal(delivery.mock.callCount(), 1);
+});
 test('timestamps round-trip in UTC regardless of the server system zone', async () => {
   const row = await request(app).get(`/api/reports/${reportId}`).set(auth('coordinator'));
   const created = new Date(row.body.report.created_at.replace(' ', 'T') + 'Z');
