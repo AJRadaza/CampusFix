@@ -59,6 +59,7 @@ client/src/
   lib/             API client, formatting and shared UI helpers
   pages/           Landing, authentication and role-specific screens
   styles.css       Design tokens and responsive styles
+shared/            Public workflow/status metadata used by UI and API
 server/src/
   config/          Environment loading and MySQL pool
   middleware/      Authentication, authorization and safe errors
@@ -97,7 +98,7 @@ See `docs/deployment.md`. `render.yaml` defines the API. `vercel.json` defines t
 
 ## Evidence and submission
 
-Start at `docs/submission-checklist.md`. The report records implementation evidence, assumptions, risks and remaining work. Human research, usability measurements, instructor approval, group member contributions and a narrated demo cannot be inferred from automated tests.
+Start at `docs/submission-checklist.md` and `docs/verification.md`. The report records implementation evidence, assumptions, risks and remaining work. Human research, usability measurements, instructor approval, group member contributions and a narrated demo cannot be inferred from automated tests.
 
 ## Assets and assistance
 
