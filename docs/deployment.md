@@ -1,10 +1,10 @@
 # Hosting and private source control
 
-Current state: local app and MySQL verified. Cloud resources have not been provisioned. The application requires a persistent MySQL service; a frontend preview by itself is not a working deployment.
+Current state: local app and MySQL verified; source pushed to the private repository https://github.com/AJRadaza/CampusFix. Cloud services are not deployed yet. The application requires a persistent MySQL service; a frontend preview by itself is not a working deployment.
 
 ## Private GitHub repository
 
-The browser account is signed in, but the newly installed GitHub CLI needs its own authorization. Once authorized:
+The project repository is private and pushed. The GitHub CI checks pass. For a fresh account or a separate copy, authorize GitHub CLI before creating another repository:
 
 ```sh
 gh repo create CampusFix --private --source=. --remote=origin --push

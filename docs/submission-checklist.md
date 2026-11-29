@@ -26,7 +26,7 @@ Updated 29 November 2026. A checked implementation item is supported by local ev
 ## Required before calling the final project complete
 
 - [ ] Confirm instructor approval for CampusFix replacing the default registrar scenario
-- [ ] Authorize GitHub access and push to a **private** repository; record URL
+- [x] Authorize GitHub access and push to a **private** repository; record URL
 - [ ] Provision approved hosted MySQL and verify TLS/firewall/runtime grants
 - [ ] Deploy and test the complete frontend/API/database system; record both live URLs
 - [ ] Configure SMTP and verify delivery and reset in an actual test inbox
@@ -41,7 +41,7 @@ Updated 29 November 2026. A checked implementation item is supported by local ev
 
 Frontend URL: pending deployment.
 Backend URL: pending deployment.
-Private repository URL: pending authorization and push.
+Private repository URL: https://github.com/AJRadaza/CampusFix (private).
 Prototype URL: pending verified source link.
 
 ## Demonstration trace

@@ -17,7 +17,7 @@
 
 ## External blockers
 
-The browser is signed into GitHub, but GitHub CLI is not authenticated. Two generated device codes led to GitHub's `reason=not_found` page. No remote repository was created or source pushed. Complete the CLI sign-in manually in Edge before continuing the private push.
+GitHub CLI authorization succeeded. Source is pushed to https://github.com/AJRadaza/CampusFix and the API confirms the repository is private. GitHub Actions passed lint, the 28-test suite against Linux/MySQL 8.4, the production build and dependency audit: https://github.com/AJRadaza/CampusFix/actions/runs/46234597507. The initial CI account-host mismatch was corrected by creating the isolated test user for the exact connecting host.
 
 No hosted MySQL, Render or Vercel deployment has been created, and production SMTP is not configured. The checked-in hosting files are preparation only. Check actual provider accounts, terms and any costs before resource creation. No subscription or payment was made.
 
