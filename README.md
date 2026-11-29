@@ -1,0 +1,104 @@
+# CampusFix
+
+Campus facility reporting and maintenance tracking for CTU Argao Campus. React + Vite, Node.js + Express, and MySQL. This is a student project with fictional demonstration records, not an official university service.
+
+## Run the app
+
+Use Node 24 LTS (or Node >=22.12), npm, and MySQL 8.4+. On this Mac, MySQL is already installed and the development database is configured.
+
+```sh
+cd "/Users/ajradaza/School/appdev/CampusFix App/CampusFix"
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:5173** in Microsoft Edge. The API runs on **http://localhost:4000/api**. Keep the terminal running. `Ctrl+C` stops the development servers. Backend watch mode watches `server/src` to avoid exhausting file watchers.
+
+Local fictional accounts:
+
+| Role        | Email                      |
+| ----------- | -------------------------- |
+| Reporter    | reporter@campusfix.test    |
+| Coordinator | coordinator@campusfix.test |
+| Maintenance | maintenance@campusfix.test |
+
+The generated local password is in **`.local/demo-accounts.txt`**, readable only by your macOS account and ignored by Git. Do not publish it. Production accounts must be provisioned separately. Registration always creates a reporter.
+
+Sessions stay in browser memory and expire after two hours. Refreshing or closing the tab signs out the user. This is deliberate for shared devices; it also means a refresh loses unsaved form state.
+
+## A fresh development machine
+
+1. Install Node and MySQL from official sources. Start MySQL.
+2. Run `npm ci` at the repository root.
+3. Create a MySQL database named `campusfix`, using `utf8mb4`.
+4. Apply `database/schema.sql` with a migration administrator, then `database/reference-data.sql`.
+5. Create a separate runtime account with the grants in `database/permissions.sql`. Substitute your own generated password in a private session. Do not commit it.
+6. Copy `server/.env.example` to `server/.env` and fill in the runtime account. Leave `DEMO_SEED=false` for production.
+7. For local fictional data, set `DEMO_SEED=true` and a new `DEMO_PASSWORD` of at least 12 characters. Set `DB_ADMIN_USER` / `DB_ADMIN_PASSWORD` in your environment, then run `npm run db:seed`.
+8. Run `npm run dev`.
+
+`scripts/bootstrap-local.js` is a convenience for a **new Homebrew MySQL installation on macOS only**. It secures the new local root account, applies the schema and saves generated credentials under `.local/`. Do not run it against an existing installation. This Mac has already completed that setup.
+
+## Checks
+
+```sh
+npm run lint
+npm test
+npm run build
+npm run format
+```
+
+Tests create a fresh `campusfix_test_<random>` database and a least-privilege temporary account, exercise the real API against MySQL, and remove only those temporary resources. The wrapper uses `.local/mysql-admin.json` on this Mac or `DB_ADMIN_USER` and `DB_ADMIN_PASSWORD` elsewhere. It never runs tests in the app database. Do not change tests to point directly to production.
+
+## Code map
+
+```text
+client/src/
+  components/      Shared controls, navigation and page layout
+  context/         In-memory authentication state
+  lib/             API client, formatting and shared UI helpers
+  pages/           Landing, authentication and role-specific screens
+  styles.css       Design tokens and responsive styles
+server/src/
+  config/          Environment loading and MySQL pool
+  middleware/      Authentication, authorization and safe errors
+  repositories/    Database reads and append-only audit writes
+  routes/          HTTP validation and API endpoints
+  services/        Workflow rules, event recording, photos and mail
+server/test/       Integration and permission tests
+database/          Schema, reference data and runtime grants
+scripts/           Migration, seed, isolated tests and restore verification
+docs/              Report, API guide, design evidence and submission checklist
+```
+
+Routes validate input with Zod. Repositories use parameterized MySQL queries. Services enforce business rules. Report mutations, history, audit entries and notifications commit in one transaction. Version checks and row locks reject conflicting edits. Photos are re-encoded with Sharp, stripped of metadata, and served through authenticated endpoints.
+
+## Workflow
+
+Submitted → Under Review → Assigned → In Progress → Resolved → Closed.
+
+Needs Information returns to Submitted after reporter correction. Coordinators may reject a report under review. Reporters may cancel before assignment. Maintenance personnel can update only assigned work. A coordinator must verify a resolved repair before closing it. Closed, rejected and cancelled records are final in this release.
+
+## Password reset
+
+Set the SMTP variables for production email delivery. Locally, reset messages are written to ignored `.local/mail/` files, never returned by the API. Tokens are hashed in MySQL, expire after 20 minutes and can be used once. Resetting the password revokes existing sessions. The public response does not reveal account existence. Without working production SMTP, contact-assisted recovery is required; do not claim email delivery is configured.
+
+## Backup and restore
+
+```sh
+node scripts/backup-restore.js
+```
+
+Requires official `mysql` and `mysqldump` clients and the local migration account. Dumps remain in ignored `backups/`. The script restores into a fresh isolated database, compares hashes of all rows in all tables, records `docs/backup-restore-evidence.json`, and removes the temporary restore database. It never overwrites the working database. Encrypt and restrict off-device backups before a real rollout.
+
+## Deployment
+
+See `docs/deployment.md`. `render.yaml` defines the API. `vercel.json` defines the frontend. Hosted MySQL must be provisioned separately with verified TLS. No cloud deployment or paid subscription is implied by the presence of these configuration files.
+
+## Evidence and submission
+
+Start at `docs/submission-checklist.md`. The report records implementation evidence, assumptions, risks and remaining work. Human research, usability measurements, instructor approval, group member contributions and a narrated demo cannot be inferred from automated tests.
+
+## Assets and assistance
+
+The existing CampusFix preview supplied the original logo mark and visual direction. `client/public/logo.svg` embeds the mark from that reference without redesigning it; it has the reference image's resolution. Replace it with the original vector export when available. The campus illustration is a code-native SVG. Lucide supplies interface icons. Fonts use Google Fonts with system fallbacks. OpenAI Codex assisted with implementation, testing and documentation; the group must review, understand and disclose that assistance.

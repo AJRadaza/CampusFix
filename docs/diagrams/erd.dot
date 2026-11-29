@@ -1,0 +1,34 @@
+digraph CampusFix {
+ graph [rankdir=LR, bgcolor="#f7faf3", pad="0.4", nodesep="0.45", ranksep="1.1", splines=polyline, fontname="Arial", label="CampusFix: complete foreign-key relationships (17)", labelloc=t, fontsize=22];
+ node [shape=record, style=filled, fillcolor=white, color="#8aa477", fontname="Arial", fontsize=12, margin="0.16,0.12"];
+ edge [color="#698b54", fontname="Arial", fontsize=9, arrowsize=.7];
+ roles [label="{roles|PK id\llabel UNIQUE\l}"];
+ users [label="{users|PK id\lFK role_id\lemail UNIQUE\lpassword_hash\lname, active, consent_at\l}"];
+ categories [label="{categories|PK id\lname UNIQUE\l}"];
+ locations [label="{locations|PK id\lbuilding + room UNIQUE\l}"];
+ equipment [label="{equipment|PK id\lasset_tag UNIQUE\lFK category_id\lFK location_id\lname, condition_label\l}"];
+ reports [label="{reports|PK id\lreference UNIQUE\lFK reporter_id\lFK created_by\lFK assignee_id (nullable)\lFK category_id\lFK location_id\lFK equipment_id (nullable)\ltitle, description, status\lpriority, version, timestamps\l}"];
+ status_history [label="{status_history|PK id\levent_order UNIQUE AUTO_INCREMENT\lFK report_id\lFK actor_id\lfrom_status, to_status\lnote, created_at\l}"];
+ notifications [label="{notifications|PK id\lFK user_id\lFK report_id (nullable)\lmessage, read_at, created_at\l}"];
+ audit_logs [label="{audit_logs|PK id\lFK actor_id (nullable)\laction, entity_type, entity_id\ldetails JSON, created_at\l}"];
+ sessions [label="{sessions|PK token_hash\lFK user_id\lexpires_at, created_at\l}"];
+ password_resets [label="{password_resets|PK token_hash\lFK user_id\lexpires_at, used_at\l}"];
+ report_photos [label="{report_photos|PK + FK report_id\limage_data, created_at\l}"];
+ roles -> users [label="role_id (1:N)"];
+ categories -> equipment [label="category_id (1:N)"];
+ locations -> equipment [label="location_id (1:N)"];
+ users -> reports [label="reporter_id (1:N)"];
+ users -> reports [label="created_by (1:N)"];
+ users -> reports [label="assignee_id (1:N)"];
+ categories -> reports [label="category_id (1:N)"];
+ locations -> reports [label="location_id (1:N)"];
+ equipment -> reports [label="equipment_id (1:N)"];
+ reports -> status_history [label="report_id (1:N)"];
+ users -> status_history [label="actor_id (1:N)"];
+ users -> notifications [label="user_id (1:N)"];
+ reports -> notifications [label="report_id (1:N)"];
+ users -> audit_logs [label="actor_id (1:N)"];
+ users -> sessions [label="user_id (1:N)"];
+ users -> password_resets [label="user_id (1:N)"];
+ reports -> report_photos [label="report_id (1:0..1)"];
+}

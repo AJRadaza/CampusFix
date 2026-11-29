@@ -1,0 +1,68 @@
+{
+  "testedAt": "2026-11-29T06:13:28.503Z",
+  "source": "campusfix",
+  "method": "Logical dump restored into a fresh isolated database",
+  "tables": [
+    {
+      "name": "audit_logs",
+      "rows": 18,
+      "matched": true
+    },
+    {
+      "name": "categories",
+      "rows": 4,
+      "matched": true
+    },
+    {
+      "name": "equipment",
+      "rows": 6,
+      "matched": true
+    },
+    {
+      "name": "locations",
+      "rows": 5,
+      "matched": true
+    },
+    {
+      "name": "notifications",
+      "rows": 10,
+      "matched": true
+    },
+    {
+      "name": "password_resets",
+      "rows": 0,
+      "matched": true
+    },
+    {
+      "name": "report_photos",
+      "rows": 0,
+      "matched": true
+    },
+    {
+      "name": "reports",
+      "rows": 7,
+      "matched": true
+    },
+    {
+      "name": "roles",
+      "rows": 3,
+      "matched": true
+    },
+    {
+      "name": "sessions",
+      "rows": 1,
+      "matched": true
+    },
+    {
+      "name": "status_history",
+      "rows": 23,
+      "matched": true
+    },
+    {
+      "name": "users",
+      "rows": 4,
+      "matched": true
+    }
+  ],
+  "passed": true
+}

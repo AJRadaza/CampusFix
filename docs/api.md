@@ -1,0 +1,98 @@
+# CampusFix REST API
+
+Base URL: `http://localhost:4000/api` locally. JSON requests/responses except photo bytes and CSV downloads. Protected endpoints require `Authorization: Bearer <session-token>`. Tokens are returned only by successful login/registration, stay in browser memory, and expire after two hours. The server stores only a SHA-256 token hash.
+
+Roles: **R** reporter, **C** coordinator, **M** maintenance. Ownership/assignment checks also apply. A disallowed role returns 403; inaccessible report IDs return 404 to avoid revealing record existence.
+
+| Method | Path                     | Access                  | Behavior                                               |
+| ------ | ------------------------ | ----------------------- | ------------------------------------------------------ |
+| GET    | /health                  | Public                  | Database connectivity, 200 or 503                      |
+| POST   | /auth/register           | Public, rate limited    | Name, email, password, consent; always creates R       |
+| POST   | /auth/login              | Public, rate limited    | Returns token, expiry and safe user data               |
+| GET    | /auth/me                 | R C M                   | Current account                                        |
+| POST   | /auth/logout             | R C M                   | Deletes this session, 204                              |
+| POST   | /auth/forgot-password    | Public, rate limited    | Neutral recovery message                               |
+| POST   | /auth/reset-password     | Public, rate limited    | One-time token, new password, revokes sessions         |
+| PATCH  | /auth/profile            | R C M                   | Update own name only                                   |
+| GET    | /catalog                 | R C M                   | Four categories and campus locations                   |
+| GET    | /staff                   | C                       | Active/inactive names and role directory               |
+| GET    | /reports                 | R C M                   | Authorized scope, search/status/category/page          |
+| POST   | /reports                 | R C                     | Create; C may assist an existing reporter              |
+| GET    | /reports/:id             | Owner, C, assigned M    | Details and visible history; audit access              |
+| PATCH  | /reports/:id             | Owner before assignment | Edit Submitted or Needs Information                    |
+| POST   | /reports/:id/transitions | State/role dependent    | Versioned workflow update with note                    |
+| GET    | /reports/:id/photo       | Owner, C, assigned M    | Re-encoded JPEG, audited access                        |
+| GET    | /equipment               | R C M                   | Asset tags, category, location and condition           |
+| POST   | /equipment               | C                       | Add an equipment record                                |
+| GET    | /equipment/:id/history   | C M                     | Equipment maintenance history                          |
+| GET    | /notifications           | R C M                   | Own latest 100 notifications                           |
+| PATCH  | /notifications/read      | R C M                   | Mark own notifications read, 204                       |
+| GET    | /summary                 | R C M                   | Scoped status/category/week counts, close-time average |
+| GET    | /export                  | C                       | CSV, latest 10,000 records, formula-safe cells         |
+| GET    | /audit                   | C                       | Latest audit entries, 50/page                          |
+| GET    | /verify/:id              | Public, rate limited    | Closed record only, minimal fields                     |
+
+## Registration example
+
+```json
+{
+  "name": "Fictional Reporter",
+  "email": "reporter@example.test",
+  "password": "<12-72 UTF-8 bytes>",
+  "consent": true
+}
+```
+
+201 response: `{ "token": "<opaque-session-token>", "expiresAt": "<ISO-8601>", "user": { "id":"<uuid>", "name":"Fictional Reporter", "email":"reporter@example.test", "role":"reporter" } }`.
+
+Unknown role fields are rejected. Passwords require 12-72 characters and at most 72 UTF-8 bytes because bcrypt has a byte limit.
+
+## Submit and trace one request
+
+```http
+POST /api/reports
+Authorization: Bearer <session-token>
+Content-Type: application/json
+```
+
+```json
+{
+  "title": "Flickering workshop light",
+  "description": "The light beside the workshop entrance keeps flickering.",
+  "categoryId": "electrical",
+  "locationId": "<catalog-location-uuid>",
+  "equipmentId": null
+}
+```
+
+Optional `photo`: JPEG/PNG/WebP data URL, <=2 MB decoded and <=16 megapixels. Server re-encodes to JPEG at <=1280 px per side and strips metadata. C may add `assisted:true, reporterId:"<existing-reporter-uuid>"`. Other roles cannot impersonate a reporter.
+
+201 response: `{ "id":"<uuid>", "reference":"CF-<random>", "reporter_id":"<uuid>" }`.
+
+The database transaction inserts reports, status_history, audit_logs and notifications. GET /reports/:id then returns `{report,history}`. The assigned technician or coordinator's next action updates status, increments version and appends events in one transaction. Reporter notifications reference the same report ID.
+
+## Workflow example
+
+```json
+{
+  "status": "Assigned",
+  "note": "Please inspect the fixture near the entrance.",
+  "assigneeId": "<maintenance-user-uuid>",
+  "priority": "High",
+  "version": 2
+}
+```
+
+POST /reports/:id/transitions returns 200 with a plain-language message. Only C can assign or change priority. M can move Assigned to In Progress, save an In Progress note, and submit Resolved. C verifies Resolved to Closed or returns it to In Progress. Exceptions are Needs Information, Rejected and Cancelled. Invalid transitions or a stale version return 409. All actions require a note of 5-2,000 characters.
+
+PATCH /reports/:id takes title, description, categoryId, locationId, optional equipmentId/photo, and the current version. It preserves existing photos unless a replacement is supplied.
+
+## Filtering and exports
+
+`GET /reports?search=light&status=Submitted&category=electrical&page=1` uses parameterized queries and 20-row pages, sorted newest first. All filters combine. GET /summary uses the caller's report scope. GET /export excludes account emails and names, but descriptions are also omitted to minimize disclosure. Exports include title and room; coordinators must handle them as internal project data.
+
+## Errors
+
+`{ "message": "Plain-language explanation.", "requestId": "<optional-correlation-id>" }`.
+
+400 invalid input, 401 missing/expired session, 403 forbidden role/origin, 404 missing or inaccessible record, 409 duplicate/stale/invalid transition, 413 oversized body, 429 rate limit, 500 unexpected failure. Stack traces, SQL text and credentials are never returned. Health returns 503 for database downtime. Clients must show an error rather than assume an unsaved report exists.
