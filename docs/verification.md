@@ -17,7 +17,7 @@
 
 ## Hosting and source control
 
-GitHub CLI authorization succeeded. Source is pushed to https://github.com/AJRadaza/CampusFix and the API confirms the repository is private. GitHub Actions passed lint, the 32-test suite against Linux/MySQL 8.4, the production build and dependency audit: https://github.com/AJRadaza/CampusFix/actions/runs/46238597430. The initial CI account-host mismatch was corrected by creating the isolated test user for the exact connecting host.
+GitHub CLI authorization succeeded. Source is pushed to https://github.com/AJRadaza/CampusFix and the API confirms the repository is private. GitHub Actions passed lint, the 32-test suite against Linux/MySQL 8.4, the production build and dependency audit: https://github.com/AJRadaza/CampusFix/actions/runs/46243700103. The initial CI account-host mismatch was corrected by creating the isolated test user for the exact connecting host.
 
 Railway API and private MySQL 8.4 are deployed. Hosted verification authenticated all three roles, created a fictional request, completed review/assignment/repair/closure, confirmed six timeline entries and notifications, checked public QR privacy, and verified session revocation. See `hosted-verification.json`. A controlled database restart preserved the closed test report and applied a 128 MiB buffer pool with one instance and 30 maximum connections; API health remained connected afterwards. Runtime grants were inspected: no schema privileges and no audit/history updates or deletes. MySQL has no public TCP endpoint; service traffic uses the encrypted Railway private network.
 

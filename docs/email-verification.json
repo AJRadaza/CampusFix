@@ -16,9 +16,11 @@
     "Previous bearer session was revoked",
     "Previous password was rejected",
     "New password login and logout succeeded",
-    "Anonymous transactional tracking enabled and persisted after reload for future messages"
+    "Anonymous transactional tracking enabled and persisted after reload for future messages",
+    "Updated provider disclosure opened publicly in Edge InPrivate after deployment"
   ],
   "scope": "One controlled account using the owner-approved test inbox; no usability-study participant or real maintenance report is implied. Browser form rendered; password mutation and security assertions used the HTTPS API.",
   "credentials": "No API key, password, reset token or inbox address is recorded in this evidence.",
-  "limitation": "Railway trial egress may change. Reverify and authorize only the confirmed backend source if Brevo blocks delivery after a routing change or redeploy."
+  "limitation": "Railway trial egress may change. Reverify and authorize only the confirmed backend source if Brevo blocks delivery after a routing change or redeploy.",
+  "privacyDeploymentId": "dpl_5sNww1sxBnA2sXV8C5URYMShYYcC"
 }

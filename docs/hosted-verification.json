@@ -27,10 +27,10 @@
     "Updated privacy page opened on the canonical domain in Edge InPrivate without Vercel authentication"
   ],
   "apiSourceCommit": "03c3d009b92176493b36aeca4e4b79f71efc6fa6",
-  "frontendSourceCommit": "d781924743feae108fa60eff70089af5fbf53ee2",
+  "frontendSourceCommit": "5c8dadb16247ce5955ccb911ba18b55b342dbcf2",
   "note": "Hosted repair workflow was verified before the HTTPS email adapter was added; API health remains connected after configuring it. Real reset email delivery and reset security checks now pass; see email-verification.json. The human participant study remains pending.",
   "workflowVerifiedSourceCommit": "53dcb5ad45067e37d6d8fe17f2170a6066a313c7",
-  "continuousIntegration": "https://github.com/AJRadaza/CampusFix/actions/runs/46238597430",
+  "continuousIntegration": "https://github.com/AJRadaza/CampusFix/actions/runs/46243700103",
   "databaseRestartCheck": {
     "verifiedAt": "2026-11-29",
     "innodbBufferPoolBytes": 134217728,
@@ -39,7 +39,7 @@
     "closedReportPersisted": true,
     "apiHealthAfterRestart": "connected"
   },
-  "frontendDeploymentId": "dpl_Cc7JJM7Bvn4RfwtTL8c4SxEXMbyJ",
+  "frontendDeploymentId": "dpl_5sNww1sxBnA2sXV8C5URYMShYYcC",
   "frontendDeploymentStatus": "READY",
   "emailSetup": {
     "provider": "Brevo",
