@@ -1,7 +1,9 @@
 # Individual contribution report — draft
 
-Member: Loui Canja  
-Assigned role: Frontend developer  
+Member: Loui Canja
+
+Assigned role: Frontend developer
+
 Assessment period: To be confirmed by the group.
 
 Role supplied by Arianne Jay Radaza. Actual work evidence and member approval remain pending.
@@ -25,5 +27,6 @@ Suggested review scope: React screens, forms, API integration and responsive beh
 
 Record actual coordination and peer review. Disclose Codex assistance and identify what you personally checked. No work, meeting, commit or participant result is claimed by this draft.
 
-Member review/signature: ____________________  
+Member review/signature: ____________________
+
 Date: ____________________
