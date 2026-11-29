@@ -21,13 +21,17 @@ const admin = await mysql.createConnection({
   user: process.env.DB_ADMIN_USER || 'root',
   password: adminPassword,
 });
+// Docker may expose the runner as a bridge address rather than localhost.
+const [[{ clientHost }]] = await admin.query(
+  "SELECT SUBSTRING_INDEX(USER(), '@', -1) AS clientHost",
+);
 const suffix = randomBytes(4).toString('hex');
 const dbName = `campusfix_test_${suffix}`,
   dbUser = `cf_test_${suffix}`,
   password = randomBytes(24).toString('hex');
 try {
   await admin.query(`CREATE DATABASE ${dbName} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
-  await admin.query('CREATE USER ?@? IDENTIFIED BY ?', [dbUser, 'localhost', password]);
+  await admin.query('CREATE USER ?@? IDENTIFIED BY ?', [dbUser, clientHost, password]);
   await admin.query(`USE ${dbName}`);
   const schema = await readFile(new URL('../database/schema.sql', import.meta.url), 'utf8');
   for (const statement of schema
@@ -36,7 +40,9 @@ try {
     .filter(Boolean))
     await admin.query(statement);
   for (const table of ['roles', 'categories', 'locations'])
-    await admin.query(`GRANT SELECT ON ${dbName}.${table} TO '${dbUser}'@'localhost'`);
+    await admin.query(
+      `GRANT SELECT ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
+    );
   for (const table of [
     'users',
     'reports',
@@ -46,13 +52,15 @@ try {
     'report_photos',
   ])
     await admin.query(
-      `GRANT SELECT,INSERT,UPDATE ON ${dbName}.${table} TO '${dbUser}'@'localhost'`,
+      `GRANT SELECT,INSERT,UPDATE ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );
   for (const table of ['status_history', 'audit_logs'])
-    await admin.query(`GRANT SELECT,INSERT ON ${dbName}.${table} TO '${dbUser}'@'localhost'`);
+    await admin.query(
+      `GRANT SELECT,INSERT ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
+    );
   for (const table of ['sessions', 'password_resets'])
     await admin.query(
-      `GRANT SELECT,INSERT,DELETE ON ${dbName}.${table} TO '${dbUser}'@'localhost'`,
+      `GRANT SELECT,INSERT,DELETE ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );
   const demoPassword = randomBytes(18).toString('base64url');
   const common = {
@@ -80,6 +88,6 @@ try {
   process.exitCode = result.status ?? 1;
 } finally {
   await admin.query(`DROP DATABASE IF EXISTS ${dbName}`);
-  await admin.query('DROP USER IF EXISTS ?@?', [dbUser, 'localhost']);
+  await admin.query('DROP USER IF EXISTS ?@?', [dbUser, clientHost]);
   await admin.end();
 }
