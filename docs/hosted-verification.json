@@ -28,7 +28,7 @@
   ],
   "apiSourceCommit": "03c3d009b92176493b36aeca4e4b79f71efc6fa6",
   "frontendSourceCommit": "d781924743feae108fa60eff70089af5fbf53ee2",
-  "note": "Hosted repair workflow was verified before the HTTPS email adapter was added; API health remains connected after deploying it. The updated privacy notice is deployed and publicly accessible. Brevo account onboarding, real email delivery and the human participant study remain pending.",
+  "note": "Hosted repair workflow was verified before the HTTPS email adapter was added; API health remains connected after deploying it. The updated privacy notice is deployed and publicly accessible. Brevo Free onboarding is complete and its sender is marked verified. API-key handoff, real email delivery and the human participant study remain pending.",
   "workflowVerifiedSourceCommit": "53dcb5ad45067e37d6d8fe17f2170a6066a313c7",
   "continuousIntegration": "https://github.com/AJRadaza/CampusFix/actions/runs/46238597430",
   "databaseRestartCheck": {
@@ -40,5 +40,13 @@
     "apiHealthAfterRestart": "connected"
   },
   "frontendDeploymentId": "dpl_Cc7JJM7Bvn4RfwtTL8c4SxEXMbyJ",
-  "frontendDeploymentStatus": "READY"
+  "frontendDeploymentStatus": "READY",
+  "emailSetup": {
+    "provider": "Brevo",
+    "plan": "Free",
+    "senderVerified": true,
+    "productionConfigured": false,
+    "deliveryVerified": false,
+    "pending": "Owner API-key creation and any required phone verification"
+  }
 }
