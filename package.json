@@ -27,7 +27,8 @@
     "eslint-plugin-react-hooks": "latest",
     "eslint-plugin-react-refresh": "latest",
     "globals": "latest",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "railway": "^3.19.1"
   },
   "type": "module"
 }
