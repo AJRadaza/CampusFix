@@ -50,6 +50,10 @@ npm run format
 
 Tests create a fresh `campusfix_test_<random>` database and a least-privilege temporary account, exercise the real API against MySQL, and remove only those temporary resources. The wrapper uses `.local/mysql-admin.json` on this Mac or `DB_ADMIN_USER` and `DB_ADMIN_PASSWORD` elsewhere. It never runs tests in the app database. Do not change tests to point directly to production.
 
+## Team
+
+Arianne Jay Radaza — project manager/backend; Jesrelle Enolpe — UI/UX; Loui Canja — frontend; Justine Villan — database. Assigned roles and individual evidence drafts are in `docs/team.md` and `docs/contributions/`.
+
 ## Code map
 
 ```text
@@ -82,7 +86,7 @@ Needs Information returns to Submitted after reporter correction. Coordinators m
 
 ## Password reset
 
-Set the SMTP variables for production email delivery. Locally, reset messages are written to ignored `.local/mail/` files, never returned by the API. Tokens are hashed in MySQL, expire after 20 minutes and can be used once. Resetting the password revokes existing sessions. The public response does not reveal account existence. Without working production SMTP, contact-assisted recovery is required; do not claim email delivery is configured.
+Set `MAIL_PROVIDER=brevo`, `BREVO_API_KEY` and a verified `MAIL_FROM` for HTTPS delivery on Railway Free/Trial. These plans block SMTP. The optional SMTP adapter remains available on hosts that permit it; use `MAIL_PROVIDER=smtp` and the SMTP variables. Locally, reset messages are written to ignored `.local/mail/` files, never returned by the API. Tokens are hashed in MySQL, expire after 20 minutes and can be used once. Resetting the password revokes existing sessions. The public response does not reveal account existence. Without a working production email provider, contact-assisted recovery is required; do not claim email delivery is configured.
 
 ## Backup and restore
 
@@ -94,7 +98,9 @@ Requires official `mysql` and `mysqldump` clients and the local migration accoun
 
 ## Deployment
 
-See `docs/deployment.md`. `render.yaml` defines the API. `vercel.json` defines the frontend. Hosted MySQL must be provisioned separately with verified TLS. No cloud deployment or paid subscription is implied by the presence of these configuration files.
+See `docs/deployment.md`. The API and private MySQL are deployed on Railway; `.railway/railway.ts` and `Dockerfile` define API configuration. `render.yaml` remains an alternative. `vercel.json` defines the frontend. Hosted role-workflow evidence is in `docs/hosted-verification.json`. Frontend: https://campusfix-ajradaza.vercel.app. API health: https://campusfix-api-production.up.railway.app/api/health. The frontend is claimed in the CampusFix Hobby workspace. Future Git pushes do not deploy automatically; follow the deployment guide. Hosting uses free/trial resources with finite credits; no paid plan or payment method was added.
+
+Hosted fictional assessment credentials are in the ignored, owner-readable `.local/hosted-demo-accounts.txt`. They differ from the local demo credentials. Do not commit or include that file in submission recordings.
 
 ## Evidence and submission
 

@@ -2,7 +2,7 @@
 
 29 November 2026, Asia/Manila.
 
-- `npm run check`: passed. ESLint, 28 tests against isolated MySQL, and Vite production build.
+- `npm run check`: passed. ESLint, 32 tests against isolated MySQL, and Vite production build.
 - `npm audit --omit=dev --audit-level=high`: 0 known vulnerabilities returned by npm's advisory service.
 - `GET /api/health`: 200, database connected.
 - Frontend root: HTTP 200 at `http://127.0.0.1:5173/`.
@@ -15,10 +15,12 @@
 - Generated local passwords and backups are excluded from Git; staged-source scan passed.
 - Local commit: attributed to Codex, not a fictitious group member. Team contributions remain pending.
 
-## External blockers
+## Hosting and source control
 
-GitHub CLI authorization succeeded. Source is pushed to https://github.com/AJRadaza/CampusFix and the API confirms the repository is private. GitHub Actions passed lint, the 28-test suite against Linux/MySQL 8.4, the production build and dependency audit: https://github.com/AJRadaza/CampusFix/actions/runs/46234597507. The initial CI account-host mismatch was corrected by creating the isolated test user for the exact connecting host.
+GitHub CLI authorization succeeded. Source is pushed to https://github.com/AJRadaza/CampusFix and the API confirms the repository is private. GitHub Actions passed lint, the 32-test suite against Linux/MySQL 8.4, the production build and dependency audit: https://github.com/AJRadaza/CampusFix/actions/runs/46238096464. The initial CI account-host mismatch was corrected by creating the isolated test user for the exact connecting host.
 
-No hosted MySQL, Render or Vercel deployment has been created, and production SMTP is not configured. The checked-in hosting files are preparation only. Check actual provider accounts, terms and any costs before resource creation. No subscription or payment was made.
+Railway API and private MySQL 8.4 are deployed. Hosted verification authenticated all three roles, created a fictional request, completed review/assignment/repair/closure, confirmed six timeline entries and notifications, checked public QR privacy, and verified session revocation. See `hosted-verification.json`. A controlled database restart preserved the closed test report and applied a 128 MiB buffer pool with one instance and 30 maximum connections; API health remained connected afterwards. Runtime grants were inspected: no schema privileges and no audit/history updates or deletes. MySQL has no public TCP endpoint; service traffic uses the encrypted Railway private network.
+
+The Vercel frontend was claimed into the CampusFix Hobby workspace and assigned https://campusfix-ajradaza.vercel.app. Edge verified its landing page, hosted login, reporter dashboard and form rendering. Edge also verified the public QR page and protected-route refresh requiring sign-in. The native automation surface stopped exposing reliable select-control updates during the hosted report form check; do not count that as a completed browser submission. Report submission and the full hosted role workflow were verified through HTTPS API calls. The API allows the final frontend origin exactly and rejects an unapproved origin. Production SMTP is not configured. No payment method or paid plan was added. Railway credits are finite.
 
 The five-participant study, group member contributions, instructor approval, prototype source link and narrated video require real evidence from the group. The provided worksheets and scripts are preparation, not completed evidence.

@@ -27,20 +27,22 @@ Updated 29 November 2026. A checked implementation item is supported by local ev
 
 - [ ] Confirm instructor approval for CampusFix replacing the default registrar scenario
 - [x] Authorize GitHub access and push to a **private** repository; record URL
-- [ ] Provision approved hosted MySQL and verify TLS/firewall/runtime grants
-- [ ] Deploy and test the complete frontend/API/database system; record both live URLs
-- [ ] Configure SMTP and verify delivery and reset in an actual test inbox
+- [x] Provision approved hosted MySQL; verify encrypted private networking, no public DB endpoint and restricted runtime grants
+- [x] Deploy frontend/API/database; record both live URLs and hosted workflow evidence
+- [ ] Complete the human browser/QR checks on a second device and usability study
+- [ ] Configure HTTPS email delivery and verify delivery and reset in an actual test inbox
 - [ ] Conduct usability testing with at least five real participants, including one non-technical participant
 - [ ] Record actual success, time, errors and satisfaction for three tasks; document resulting changes
-- [ ] Supply group names/roles and genuine contributions, with one signed-off page per member
+- [x] Record the four group names and assigned roles
+- [ ] Complete genuine contributions and sign off one page per member
 - [ ] Record a 3-5 minute narrated backup demo using the deployed version
 - [ ] Add actual prototype/Figma link or approved screenshot export
 - [ ] Replace the logo's screenshot-based source with the original high-resolution asset if available
 - [ ] Group members review code and documentation, rehearse explanations and disclose AI assistance
 - [ ] Check final instructor dates/rubric against the PDF's proposed defaults
 
-Frontend URL: pending deployment.
-Backend URL: pending deployment.
+Frontend URL: https://campusfix-ajradaza.vercel.app (Vercel Hobby, claimed).
+Backend URL: https://campusfix-api-production.up.railway.app/api/health (connected and hosted workflow verified).
 Private repository URL: https://github.com/AJRadaza/CampusFix (private).
 Prototype URL: pending verified source link.
 

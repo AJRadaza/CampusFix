@@ -1,6 +1,12 @@
 # Hosting and private source control
 
-Current state: local app and MySQL verified; source pushed to the private repository https://github.com/AJRadaza/CampusFix. Cloud services are not deployed yet. The application requires a persistent MySQL service; a frontend preview by itself is not a working deployment.
+Current state: the API and private MySQL database are deployed on Railway and the hosted three-role workflow passes. Source is pushed to the private repository https://github.com/AJRadaza/CampusFix. The Vercel frontend is claimed in the CampusFix Hobby workspace and serves https://campusfix-ajradaza.vercel.app. Edge verified the landing page, hosted sign-in and reporter dashboard.
+
+Frontend: https://campusfix-ajradaza.vercel.app
+
+API: https://campusfix-api-production.up.railway.app/api/health
+
+Hosted evidence: `docs/hosted-verification.json`. Only fictional assessment records are stored.
 
 ## Private GitHub repository
 
@@ -14,21 +20,41 @@ If that repository name already exists, inspect it before choosing another name 
 
 ## MySQL
 
-Provision MySQL 8.4+ on an approved provider. Create a database with utf8mb4, apply `database/schema.sql` and `database/reference-data.sql` through the migration account, and provision the runtime user using `database/permissions.sql` adapted to the hosting network. Enable certificate verification (`DB_SSL=true`, provider CA where required). The API must not use the migration administrator.
+MySQL 8.4.13 is running on Railway. For a fresh installation, provision MySQL 8.4+ on an approved provider. Create a database with utf8mb4, apply `database/schema.sql` and `database/reference-data.sql` through the migration account, and provision the runtime user using `database/permissions.sql` adapted to the hosting network. For public database endpoints, enable certificate verification (`DB_SSL=true`, provider CA where required). This deployment has no public MySQL endpoint: API-to-MySQL traffic uses Railway's encrypted private WireGuard network. `DB_SSL=false` refers to the MySQL protocol within that private network, not public plaintext transport. The API uses `campusfix_app` with table-specific grants and no schema or audit/history mutation privileges. The small demonstration database persists a 128 MiB buffer pool, one buffer-pool instance and a 30-connection ceiling. These settings and the closed verification record were checked after a database restart; API health recovered with the database connected. Reassess these limits before a larger campus rollout.
 
 Use private networking or provider firewall restrictions. Provision real staff accounts through an administrator using bcrypt hashes. Demo seeding is intentionally disabled when NODE_ENV=production. Do not expose this Mac's MySQL port to the internet.
 
-## Render API
+## Railway API (deployed)
+
+`Dockerfile` builds the API with Node 24 and production dependencies and runs as the unprivileged `node` user. `.railway/railway.ts` manages only the API service; secret variables remain provider-managed. Run `railway config plan`, review its changes, then `railway config apply`. Deploy a clean tracked-files-only archive with `railway up`; never upload `.local`, `.env` or backups. The database schema is applied separately through an administrator over SSH with the user-approved host fingerprint.
+
+The service health check is `/api/health`. A successful upload is not deployment completion: inspect deployment status, then repeat the hosted role trace. Runtime secrets are entered through CLI stdin and never included in the frontend build.
+
+The Railway account is on its no-card trial; no paid plan or payment method was added. Free/trial credits are finite and services can stop when credits run out. This is not a promise of permanent free uptime. A $1 hard stop was attempted but the provider accepts only $0 or at least $10, so no new spending limit was applied. Do not upgrade without separate authorization.
+
+## Render API (alternative)
 
 Deploy the private GitHub repository using `render.yaml` or create a Node web service with build `npm ci --omit=dev` and start `npm start`. The process binds to `0.0.0.0:$PORT`. Set the exact HTTPS frontend URL in `FRONTEND_URL`, database variables and SMTP variables. The health check is `/api/health` and returns 503 when MySQL is unavailable.
 
 The Blueprint requests the free API plan. Check actual availability and plan terms before creating resources. Database hosting is separate and may require payment; no purchase is authorized by this setup guide.
 
-## Vercel frontend
+## Vercel frontend (deployed)
+
+The first deployment uses the compiled `client/dist` only, built with the public Railway API URL. It was claimed into the user's free Hobby workspace and assigned the domain `campusfix-ajradaza.vercel.app`. The project is not connected to Git auto-deploy. Future source pushes require a separate frontend deployment. The static deployment includes the SPA rewrites and response headers from `vercel.json`. To rebuild the same static package, set `VITE_API_URL`, run `npm run build`, copy `client/dist` into a clean staging directory, and copy only `rewrites` and `headers` from the root Vercel config. Deploy that directory to the existing Vercel project. Never upload the entire local working directory.
+
+For a future Git-connected setup:
 
 Import the repository with its root directory at the monorepo root. The checked-in configuration builds `client/dist`. Set `VITE_API_URL` to the actual API URL including `/api`, for example `https://your-approved-api-host/api`. This URL is public; no password or third-party key belongs in any VITE_ variable.
 
 Set the API's `FRONTEND_URL` to the exact frontend origin, without a trailing slash. Each preview origin needs a corresponding approved backend CORS origin. Avoid wildcard origins. The SPA rewrite supports opening `/app/...` and `/verify/...` directly.
+
+## Password-reset email
+
+Railway Free/Trial/Hobby blocks SMTP, including Gmail SMTP. Use Brevo's HTTPS API: `MAIL_PROVIDER=brevo`, `BREVO_API_KEY=<private key>`, `MAIL_FROM=<verified sender email>`. The sender must be verified in the provider account. A free Gmail sender may be replaced by a provider-controlled address; a verified custom domain is preferable for a future official rollout. No custom domain purchase is authorized.
+
+The requested test inbox is kept in ignored local setup notes, not published in source. Only recipient email and the reset message/link go to the email provider; report content is excluded. Delivery is not confirmed until the test inbox receives the email and the single-use link succeeds. On delivery failure the API removes the unusable grant, logs a generic audit action and returns the same neutral public response.
+
+The code includes provider-contract and outage tests with network mocks; these do not prove real delivery. Local tests force `MAIL_PROVIDER=local` so they never send real email. SMTP remains an alternative on a host/plan that supports it.
 
 ## Verification before submission
 
@@ -47,6 +73,10 @@ Measure query latency and pool wait time first. Keep indexed per-user queues and
 
 ## Sources
 
+- Railway. (n.d.). Private networking. https://docs.railway.com/networking/private-networking/how-it-works
+- Railway. (n.d.). Outbound networking. https://docs.railway.com/networking/outbound-networking
+- Brevo. (n.d.). Send a transactional email. https://developers.brevo.com/reference/send-transac-email
+- Railway. (n.d.). Infrastructure as Code. https://docs.railway.com/infrastructure-as-code
 - Render. (n.d.). Deploy a Node Express app. https://render.com/docs/deploy-node-express-app
 - Render. (n.d.). Environment variables and secrets. https://render.com/docs/configure-environment-variables
 - Vercel. (n.d.). Vite on Vercel. https://vercel.com/docs/frameworks/frontend/vite

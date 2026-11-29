@@ -65,6 +65,11 @@ export function Privacy() {
           This release uses QR-based verification as its emerging-technology feature. No report data
           is sent to an AI service.
         </p>
+        <p>
+          Vercel hosts the web interface, and Railway hosts the API and database. Password-reset
+          email can be delivered through Brevo, which receives your email address and the reset
+          message and link. Report descriptions and photos are not included in reset emails.
+        </p>
         <p className="muted">
           Project notice updated 29 November 2026. This notice is a project design statement and
           does not claim formal legal compliance.

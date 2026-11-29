@@ -1,0 +1,41 @@
+{
+  "verifiedAt": "2026-11-29T07:00:22.830Z",
+  "api": "https://campusfix-api-production.up.railway.app/api",
+  "reference": "CF-4326370BA2",
+  "reportId": "4d3bbc31-ebbf-4b87-b35d-844c184236db",
+  "fictional": true,
+  "checks": [
+    "HTTPS API and MySQL connected",
+    "Anonymous report access denied",
+    "Unapproved CORS origin rejected",
+    "All three hosted roles authenticated",
+    "Reporter submission, coordinator review/assignment, maintenance repair, coordinator closure persisted",
+    "Six ordered timeline states verified",
+    "Public QR response excludes identities and report description",
+    "Reporter notifications persisted",
+    "Coordinator summary available",
+    "Logout revokes hosted bearer session"
+  ],
+  "frontend": "https://campusfix-ajradaza.vercel.app",
+  "frontendPlan": "Hobby",
+  "browserChecks": [
+    "Landing page rendered in Microsoft Edge",
+    "Hosted sign-in and reporter dashboard connected to Railway",
+    "Report form rendered; native select automation could not finish submission",
+    "Protected-route refresh required sign-in",
+    "Public QR page rendered reference, category, Closed status and Manila date without personal details"
+  ],
+  "apiSourceCommit": "03c3d009b92176493b36aeca4e4b79f71efc6fa6",
+  "frontendSourceCommit": "b2bd05d7eca12bb1f0465e090c8f7d20d8a3b4b7",
+  "note": "Hosted repair workflow was verified before the HTTPS email adapter was added; API health remains connected after deploying it. The public privacy notice update awaits frontend redeployment. Real email delivery and the human participant study remain pending.",
+  "workflowVerifiedSourceCommit": "53dcb5ad45067e37d6d8fe17f2170a6066a313c7",
+  "continuousIntegration": "https://github.com/AJRadaza/CampusFix/actions/runs/46238096464",
+  "databaseRestartCheck": {
+    "verifiedAt": "2026-11-29",
+    "innodbBufferPoolBytes": 134217728,
+    "innodbBufferPoolInstances": 1,
+    "maxConnections": 30,
+    "closedReportPersisted": true,
+    "apiHealthAfterRestart": "connected"
+  }
+}

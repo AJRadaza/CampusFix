@@ -14,3 +14,17 @@ This is a recording script, not a completed demo video. Use the deployed version
 | 4:30-5:00 | Explain assisted access, paper fallback, testing evidence and actual remaining limitations.     |
 
 Record with the Mac's normal screen-recording interface after closing unrelated private windows. A team member should narrate and verify the final duration and audio. Keep an offline copy for the defense.
+
+## Planned defense speaking roles (15 minutes)
+
+This is a rehearsal plan, not evidence that a presentation has happened.
+
+| Time        | Member             | Topic                                                                          |
+| ----------- | ------------------ | ------------------------------------------------------------------------------ |
+| 0:00–2:00   | Arianne Jay Radaza | Problem, scope and project coordination                                        |
+| 2:00–5:00   | Jesrelle Enolpe    | User journeys, accessibility and actual usability findings once collected      |
+| 5:00–8:00   | Loui Canja         | React screens, validation and API-connected interface demonstration            |
+| 8:00–11:00  | Justine Villan     | ERD, constraints, runtime grants and verified backup/restore                   |
+| 11:00–15:00 | Arianne Jay Radaza | Express workflow, authorization, hosted trace, QR verification and limitations |
+
+Every member should explain their assigned section in their own words and answer questions on work they actually reviewed.
