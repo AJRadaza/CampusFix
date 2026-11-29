@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-11-29T08:30:17.478Z",
+  "api": "https://campusfix-api-production.up.railway.app/api",
+  "frontend": "https://campusfix-ajradaza.vercel.app",
+  "provider": "Brevo HTTPS API",
+  "plan": "Free",
+  "backendDeploymentId": "bc73ec4e-8edf-46aa-81f1-b8c2ca655943",
+  "checks": [
+    "API health 200, MySQL connected",
+    "Brevo accepted the backend API key from the verified Railway source",
+    "Transactional relay enabled on Free plan",
+    "Reset email arrived in the approved Gmail inbox, not Spam",
+    "Delivered email link opened the hosted reset form in Microsoft Edge",
+    "Password reset succeeded through HTTPS API for the controlled test account",
+    "The same reset token was rejected on reuse",
+    "Previous bearer session was revoked",
+    "Previous password was rejected",
+    "New password login and logout succeeded",
+    "Anonymous transactional tracking enabled and persisted after reload for future messages"
+  ],
+  "scope": "One controlled account using the owner-approved test inbox; no usability-study participant or real maintenance report is implied. Browser form rendered; password mutation and security assertions used the HTTPS API.",
+  "credentials": "No API key, password, reset token or inbox address is recorded in this evidence.",
+  "limitation": "Railway trial egress may change. Reverify and authorize only the confirmed backend source if Brevo blocks delivery after a routing change or redeploy."
+}

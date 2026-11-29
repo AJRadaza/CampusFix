@@ -52,7 +52,11 @@ Set the API's `FRONTEND_URL` to the exact frontend origin, without a trailing sl
 
 Railway Free/Trial/Hobby blocks SMTP, including Gmail SMTP. Use Brevo's HTTPS API: `MAIL_PROVIDER=brevo`, `BREVO_API_KEY=<private key>`, `MAIL_FROM=<verified sender email>`. The sender must be verified in the provider account. A free Gmail sender may be replaced by a provider-controlled address; a verified custom domain is preferable for a future official rollout. No custom domain purchase is authorized.
 
-Brevo Free onboarding is complete with the approved project address, and the sender is marked verified. API-key creation and any required phone verification remain with the account owner. Railway email variables are not configured yet; real delivery and the single-use reset trace remain unverified. The requested test inbox is kept in ignored local setup notes, not published in source. Only recipient email and the reset message/link go to the email provider; report content is excluded. Delivery is not confirmed until the test inbox receives the email and the single-use link succeeds. On delivery failure the API removes the unusable grant, logs a generic audit action and returns the same neutral public response.
+Brevo Free is active with the approved project address and verified sender. The owner created the API key; it is stored only in private local setup and Railway variables. Production `MAIL_PROVIDER`, `MAIL_FROM` and `BREVO_API_KEY` are configured. The backend redeployment `bc73ec4e-8edf-46aa-81f1-b8c2ca655943` succeeded and API health remains connected. Real Gmail inbox delivery, link destination, reset success, replay rejection, old-session revocation and new-password login were verified on 29 November 2026. See `docs/email-verification.json`. The requested test inbox is kept in ignored local setup notes, not published in source. Only recipient email and the reset message/link go to the email provider; report content is excluded. Both inbox arrival and the single-use reset trace are verified; future configuration changes still require a new delivery check. On delivery failure the API removes the unusable grant, logs a generic audit action and returns the same neutral public response.
+
+API IP blocking remains enabled in Brevo. Only the current Railway source address was authorized after checking it over the approved SSH connection and matching the blocked request. Railway trial egress is not pinned: a changed outbound address can block mail again. After a redeploy or provider routing change, check delivery and authorize only the newly verified service address. Do not disable IP blocking or authorize a broad range as an automatic workaround. Static outbound IPs require a paid Railway plan, which is outside this project’s authorization.
+
+Brevo rewrites links and records delivery events. Anonymous transactional tracking is enabled for future messages, so provider reports do not associate opens and clicks with individual contacts. This does not disable tracking or remove previously recorded events. The Gmail sender was rewritten to a Brevo-controlled domain in the delivered test; this is a demonstration sender, not an official university domain.
 
 The code includes provider-contract and outage tests with network mocks; these do not prove real delivery. Local tests force `MAIL_PROVIDER=local` so they never send real email. SMTP remains an alternative on a host/plan that supports it.
 
@@ -75,6 +79,8 @@ Measure query latency and pool wait time first. Keep indexed per-user queues and
 
 - Railway. (n.d.). Private networking. https://docs.railway.com/networking/private-networking/how-it-works
 - Railway. (n.d.). Outbound networking. https://docs.railway.com/networking/outbound-networking
+- Brevo. (n.d.). Anonymous email tracking. https://help.brevo.com/hc/en-us/articles/11643306229906
+- Railway. (n.d.). Static outbound IPs. https://docs.railway.com/networking/static-outbound-ips
 - Brevo. (n.d.). Send a transactional email. https://developers.brevo.com/reference/send-transac-email
 - Railway. (n.d.). Infrastructure as Code. https://docs.railway.com/infrastructure-as-code
 - Render. (n.d.). Deploy a Node Express app. https://render.com/docs/deploy-node-express-app

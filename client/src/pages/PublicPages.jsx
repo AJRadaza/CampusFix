@@ -67,8 +67,11 @@ export function Privacy() {
         </p>
         <p>
           Vercel hosts the web interface, and Railway hosts the API and database. Password-reset
-          email can be delivered through Brevo, which receives your email address and the reset
-          message and link. Report descriptions and photos are not included in reset emails.
+          emails are delivered through Brevo, which receives your email address and the reset
+          message and link. Brevo records delivery events and rewrites links for tracking. We have
+          enabled anonymous tracking for future emails so opens and clicks are not associated with
+          individual contacts in its reports. Report descriptions and photos are not included in
+          reset emails.
         </p>
         <p className="muted">
           Project notice updated 29 November 2026. This notice is a project design statement and

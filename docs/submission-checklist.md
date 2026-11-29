@@ -30,7 +30,7 @@ Updated 29 November 2026. A checked implementation item is supported by local ev
 - [x] Provision approved hosted MySQL; verify encrypted private networking, no public DB endpoint and restricted runtime grants
 - [x] Deploy frontend/API/database; record both live URLs and hosted workflow evidence
 - [ ] Complete the human browser/QR checks on a second device and usability study
-- [ ] Configure HTTPS email delivery and verify delivery and reset in an actual test inbox
+- [x] Configure HTTPS email delivery and verify delivery and single-use reset in an actual test inbox
 - [ ] Conduct usability testing with at least five real participants, including one non-technical participant
 - [ ] Record actual success, time, errors and satisfaction for three tasks; document resulting changes
 - [x] Record the four group names and assigned roles
