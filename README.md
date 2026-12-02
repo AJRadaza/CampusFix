@@ -78,6 +78,12 @@ docs/              Report, API guide, design evidence and submission checklist
 
 Routes validate input with Zod. Repositories use parameterized MySQL queries. Services enforce business rules. Report mutations, history, audit entries and notifications commit in one transaction. Version checks and row locks reject conflicting edits. Photos are re-encoded with Sharp, stripped of metadata, and served through authenticated endpoints.
 
+## Editable database ERD
+
+Open [CampusFix-ERD.drawio](docs/diagrams/CampusFix-ERD.drawio) in diagrams.net using **File → Open from → Device**, or import it into an existing diagram using **File → Import from → Device**. The diagram contains all 12 tables, 70 columns and 17 foreign keys from `database/schema.sql`, including keys, SQL types, nullable fields and crow's-foot cardinalities. Tables and their field labels remain editable. The legend explains ENUM values, the composite location uniqueness constraint and the optional single report photo.
+
+Regenerate it after schema changes with `python3 scripts/build-erd.py`. The generator uses only Python's standard library and does not read database records or credentials. Its layout and count checks intentionally fail if the table set changes, prompting a layout review.
+
 ## Workflow
 
 Submitted → Under Review → Assigned → In Progress → Resolved → Closed.
