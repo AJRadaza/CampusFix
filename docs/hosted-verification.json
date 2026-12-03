@@ -52,5 +52,16 @@
     "authorizedBackendAddresses": 1,
     "anonymousTransactionalTrackingEnabled": true
   },
-  "apiDeploymentId": "bc73ec4e-8edf-46aa-81f1-b8c2ca655943"
+  "apiDeploymentId": "bc73ec4e-8edf-46aa-81f1-b8c2ca655943",
+  "railwayTableViewerCheck": {
+    "verifiedAt": "2026-12-03",
+    "database": "campusfix",
+    "tableCount": 12,
+    "apiHealth": "connected",
+    "correctedDatabaseNameVariables": [
+      "MYSQL_DATABASE",
+      "MYSQLDATABASE"
+    ],
+    "databaseRestartRequired": false
+  }
 }
