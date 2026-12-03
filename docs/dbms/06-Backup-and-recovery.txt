@@ -1,0 +1,29 @@
+CampusFix DBMS - backup and recovery
+
+Use a database administrator or dedicated backup account, never the runtime account.
+The --password option prompts privately; do not put a password in the command.
+These commands are for the isolated submission database, not the deployed database.
+
+1. Logical backup (MySQL client tools required):
+mysqldump --user=root --password --single-transaction --hex-blob --no-tablespaces --set-gtid-purged=OFF campusfix_dbms_demo > campusfix-dbms-backup.sql
+
+2. Create a NEW empty restore target (choose another name if it already exists):
+mysql --user=root --password -e "CREATE DATABASE campusfix_dbms_restore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+
+3. Restore without overwriting the source:
+mysql --user=root --password campusfix_dbms_restore < campusfix-dbms-backup.sql
+
+4. Compare row counts and canonical content hashes for every table. The supplied
+07-Verification-evidence.json records an actual isolated import and restore test.
+The reproducible project checker is: node scripts/verify-dbms-deliverables.js
+It creates randomly named local verification databases, never uses the application
+database, and removes only its own temporary databases and temporary runtime user.
+
+5. For an approved campus deployment: schedule daily backups, encrypt backup files
+before off-device storage, restrict access, and measure restoration time. A daily
+schedule and managed backup encryption are recommendations, not verified operations.
+
+Assessment privacy: this SQL contains fictional maintenance records only. Accounts
+are inactive; session fixtures are expired; reset fixtures are expired and used.
+Keep any real backup private. Retain assessment data for 30 days after assessment,
+then dispose of it under the group's approved procedure; no automatic purge is built.

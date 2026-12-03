@@ -30,4 +30,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: node scripts/verify-dbms-deliverables.js
       - run: npm audit --omit=dev --audit-level=high

@@ -1,0 +1,99 @@
+{
+  "verifiedAt": "2026-12-03T00:59:51.790Z",
+  "sqlSha256": "fe21b8d1ffbde3d021462be6bf96cf40cd45a149a6e873a72fc25eee04ec69c0",
+  "target": "Randomly named isolated local verification databases; not the app database",
+  "passed": true,
+  "constraintChecks": [
+    "unknown role rejected",
+    "duplicate email rejected",
+    "missing report title rejected",
+    "invalid status rejected",
+    "orphan report reference rejected",
+    "duplicate building-room rejected",
+    "second photo rejected",
+    "referenced role deletion rejected",
+    "invalid JSON rejected"
+  ],
+  "privilegeChecks": [
+    "runtime SELECT allowed",
+    "operational UPDATE and audit INSERT allowed",
+    "audit UPDATE denied",
+    "audit DELETE denied",
+    "history UPDATE denied",
+    "history DELETE denied",
+    "schema CREATE denied"
+  ],
+  "tables": [
+    {
+      "name": "audit_logs",
+      "rows": 6,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "categories",
+      "rows": 4,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "equipment",
+      "rows": 6,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "locations",
+      "rows": 5,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "notifications",
+      "rows": 6,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "password_resets",
+      "rows": 1,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "report_photos",
+      "rows": 1,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "reports",
+      "rows": 6,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "roles",
+      "rows": 3,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "sessions",
+      "rows": 1,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "status_history",
+      "rows": 21,
+      "restoredContentMatched": true
+    },
+    {
+      "name": "users",
+      "rows": 3,
+      "restoredContentMatched": true
+    }
+  ],
+  "mysqlVersion": "26.10.0",
+  "repeatImportPreservesRows": true,
+  "schema": {
+    "tables": 12,
+    "columns": 70,
+    "foreignKeys": 17,
+    "engine": "InnoDB"
+  },
+  "currentStateMatchesHistory": true,
+  "authenticationFixturesInert": true,
+  "backupRestorePassed": true
+}

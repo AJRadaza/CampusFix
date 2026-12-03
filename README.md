@@ -84,6 +84,12 @@ Open [CampusFix-ERD.drawio](docs/diagrams/CampusFix-ERD.drawio) in diagrams.net 
 
 Regenerate it after schema changes with `python3 scripts/build-erd.py`. The generator uses only Python's standard library and does not read database records or credentials. Its layout and count checks intentionally fail if the table set changes, prompting a layout review.
 
+## DBMS subject hand-in
+
+[CampusFix-DBMS-Deliverables.zip](docs/CampusFix-DBMS-Deliverables.zip) contains the editable ERD, a PDF with normalization reasoning and the full dictionary, a standalone schema/sample-data SQL file, runtime grant template, verification queries, backup procedure and actual check results. Its SQL creates `campusfix_dbms_demo`, a separate demonstration database. Sample users are inactive and authentication fixtures are expired; the package contains no hosted account credentials.
+
+Sources are in `docs/dbms/`. With Python's ReportLab, Pillow and pypdf dependencies available, run `python3 scripts/build-dbms-deliverables.py`, then `node scripts/verify-dbms-deliverables.js`, then rebuild the PDF to include the new evidence. The verifier is limited to local MySQL and creates/removes only randomly named verification databases and its own temporary runtime account. CI also checks the submission SQL against MySQL 8.4.
+
 ## Workflow
 
 Submitted → Under Review → Assigned → In Progress → Resolved → Closed.
