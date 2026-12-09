@@ -96,7 +96,7 @@ function ReportDetailContent({ id }) {
     setError('');
     setSuccess('');
     try {
-      const attachment = values.photo?.size ? await readPhoto(values.photo) : null;
+      const attachment = values.photo?.name ? await readPhoto(values.photo) : null;
       const result = await api(`/reports/${id}/transitions`, {
         method: 'POST',
         body: {
