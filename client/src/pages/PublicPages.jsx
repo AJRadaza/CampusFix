@@ -29,8 +29,9 @@ export function Privacy() {
         <h2>How it is used</h2>
         <p>
           To manage your account, route maintenance requests, show progress, send in-app
-          notifications, and maintain an audit trail. Reporters see their own requests. Maintenance
-          personnel see assigned work. Coordinators manage the queue.
+          notifications, and maintain an audit trail. Your optional profile picture appears in your
+          own workspace and can be removed in Account settings. Reporters see their own requests.
+          Maintenance personnel see assigned work. Coordinators manage the queue.
         </p>
         <h2>Public completion verification</h2>
         <p>

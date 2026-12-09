@@ -13,6 +13,8 @@ Roles: **R** reporter, **C** coordinator, **M** maintenance. Ownership/assignmen
 | POST   | /auth/logout             | R C M                   | Deletes this session, 204                              |
 | POST   | /auth/forgot-password    | Public, rate limited    | Neutral recovery message                               |
 | POST   | /auth/reset-password     | Public, rate limited    | One-time token, new password, revokes sessions         |
+| GET    | /auth/avatar             | Signed-in owner         | Private profile JPEG or 204 if absent                  |
+| PATCH  | /auth/avatar             | Signed-in owner         | Save an image or remove it with `{ "photo": null }`   |
 | PATCH  | /auth/profile            | R C M                   | Update own name only                                   |
 | GET    | /catalog                 | R C M                   | Four categories and campus locations                   |
 | GET    | /staff                   | C                       | Active/inactive names and role directory               |

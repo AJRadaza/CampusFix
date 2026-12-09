@@ -46,6 +46,7 @@ try {
     'notifications',
     'password_resets',
     'report_photos',
+    'user_avatars',
   ])
     await admin.query(
       `GRANT SELECT,INSERT,UPDATE ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
@@ -54,7 +55,7 @@ try {
     await admin.query(
       `GRANT SELECT,INSERT ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );
-  for (const table of ['sessions', 'password_resets'])
+  for (const table of ['sessions', 'password_resets', 'user_avatars'])
     await admin.query(
       `GRANT SELECT,INSERT,DELETE ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );

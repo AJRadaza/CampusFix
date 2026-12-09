@@ -1,18 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Camera, Image, X } from 'lucide-react';
 import { api } from '../lib/api';
+import { photoTypes, readPhoto } from '../lib/photo';
 import { ErrorMessage, Field, Loading } from './UI';
-
-const supportedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-
-function readPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('We could not open that photo. Choose it again.'));
-    reader.readAsDataURL(file);
-  });
-}
 
 export function ProgressPhotoForm({ busy, onSave }) {
   const [error, setError] = useState('');
@@ -24,14 +14,6 @@ export function ProgressPhotoForm({ busy, onSave }) {
     const values = new FormData(form);
     const file = values.get('photo');
     setError('');
-    if (!file?.size || !supportedTypes.includes(file.type)) {
-      setError('Choose a JPEG, PNG, or WebP photo.');
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Choose a photo that is 2 MB or smaller.');
-      return;
-    }
     setReading(true);
     try {
       const photo = await readPhoto(file);
@@ -51,7 +33,7 @@ export function ProgressPhotoForm({ busy, onSave }) {
         label="Progress photo"
         hint="JPEG, PNG, or WebP up to 2 MB. Keep faces and personal details out of the photo."
       >
-        <input name="photo" type="file" accept={supportedTypes.join(',')} required />
+        <input name="photo" type="file" accept={photoTypes} required />
       </Field>
       <Field label="Caption (optional)">
         <textarea

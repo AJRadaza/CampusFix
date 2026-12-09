@@ -13,13 +13,13 @@ import {
   X,
   LifeBuoy,
   MessageCircle,
-  UserRound,
   UsersRound,
   Leaf,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
 import { Logo } from './UI';
+import { AccountAvatar } from './AccountAvatar';
 export default function Layout() {
   const { user, expiresAt, signOut } = useAuth();
   const [mobile, setMobile] = useState(false);
@@ -112,11 +112,7 @@ export default function Layout() {
           </NavLink>
           <div className="user-card">
             <Link to="/app/profile" className="avatar" aria-label="Account settings">
-              {user.name
-                .split(' ')
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join('')}
+              <AccountAvatar />
             </Link>
             <Link to="/app/profile" className="user-name">
               {user.name}
@@ -166,7 +162,7 @@ export default function Layout() {
               {unread > 0 && <i />}
             </Link>
             <Link className="mini-avatar" to="/app/profile" aria-label="Profile">
-              <UserRound size={18} />
+              <AccountAvatar />
             </Link>
           </div>
         </header>

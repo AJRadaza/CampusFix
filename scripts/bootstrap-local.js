@@ -46,6 +46,7 @@ try {
     'notifications',
     'password_resets',
     'report_photos',
+    'user_avatars',
   ])
     await connection.query(
       `GRANT SELECT,INSERT,UPDATE ON campusfix.${table} TO 'campusfix_app'@'localhost'`,
@@ -57,9 +58,9 @@ try {
   await connection.query(
     "GRANT SELECT,INSERT,DELETE ON campusfix.sessions TO 'campusfix_app'@'localhost'",
   );
-  await connection.query(
-    "GRANT DELETE ON campusfix.password_resets TO 'campusfix_app'@'localhost'",
-  );
+  for (const table of ['password_resets', 'user_avatars']) {
+    await connection.query(`GRANT DELETE ON campusfix.${table} TO 'campusfix_app'@'localhost'`);
+  }
   await connection.query("ALTER USER 'root'@'localhost' IDENTIFIED BY ?", [admin.password]);
   await writeFile(new URL('mysql-admin.json', local), JSON.stringify(admin), { mode: 0o600 });
   const demoPassword = randomBytes(18).toString('base64url');

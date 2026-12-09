@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { HttpError } from '../middleware/errors.js';
-export async function preparePhoto(dataUrl) {
+export async function preparePhoto(dataUrl, { maxSize = 1280 } = {}) {
   if (!dataUrl) return null;
   const match = dataUrl.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
   if (!match) throw new HttpError(400, 'Choose a JPEG, PNG, or WebP photo.');
@@ -12,7 +12,7 @@ export async function preparePhoto(dataUrl) {
     if (!['jpeg', 'png', 'webp'].includes(metadata.format)) throw new Error('Unsupported format');
     return await image
       .rotate()
-      .resize({ width: 1280, height: 1280, fit: 'inside', withoutEnlargement: true })
+      .resize({ width: maxSize, height: maxSize, fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 78 })
       .toBuffer();
   } catch {

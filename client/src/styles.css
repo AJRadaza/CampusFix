@@ -1849,6 +1849,44 @@ td small {
 .profile-form h2 {
   margin-bottom: 30px;
 }
+.profile-main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.profile-picture-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.profile-picture-heading h2,
+.profile-picture-heading p {
+  margin: 0;
+}
+.profile-picture-preview {
+  width: 72px;
+  height: 72px;
+  font-size: 1.125rem;
+}
+.profile-picture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.account-avatar-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar,
+.mini-avatar {
+  flex-shrink: 0;
+}
+.mini-avatar {
+  font-weight: 600;
+}
 .help-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

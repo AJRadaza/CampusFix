@@ -26,6 +26,8 @@ Railway table viewer: both `MYSQL_DATABASE` and `MYSQLDATABASE` on the MySQL ser
 
 Maintenance photo updates require `database/migrations/001-maintenance-progress-photos.sql`. Apply it as the database administrator before releasing the updated API, then grant the existing runtime account `SELECT, INSERT` on `campusfix.report_progress_photos`. Use the runtime account's existing host restriction. The new table links each photo to one status history entry.
 
+Profile pictures require `database/migrations/002-profile-pictures.sql` and `SELECT, INSERT, UPDATE, DELETE` on `campusfix.user_avatars` for the existing runtime account. Apply the migration and grants before releasing the updated API.
+
 Use private networking or provider firewall restrictions. Provision real staff accounts through an administrator using bcrypt hashes. Demo seeding is intentionally disabled when NODE_ENV=production. Do not expose this Mac's MySQL port to the internet.
 
 ## Railway API (deployed)

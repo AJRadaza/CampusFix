@@ -32,7 +32,7 @@ Sessions stay in browser memory and expire after two hours. Refreshing or closin
 2. Run `npm ci` at the repository root.
 3. Create a MySQL database named `campusfix`, using `utf8mb4`.
 4. Apply `database/schema.sql` and the SQL files in `database/migrations/` in order with a migration administrator, then apply `database/reference-data.sql`. `npm run db:migrate` applies the schema and migrations when database administrator access is configured.
-5. Create a separate runtime account with the grants in `database/permissions.sql` and grant it `SELECT, INSERT` on `campusfix.report_progress_photos`. Substitute your own generated password in a private session. Do not commit it.
+5. Create a separate runtime account with the grants in `database/permissions.sql` and grant it `SELECT, INSERT` on `campusfix.report_progress_photos` and `SELECT, INSERT, UPDATE, DELETE` on `campusfix.user_avatars`. Substitute your own generated password in a private session. Do not commit it.
 6. Copy `server/.env.example` to `server/.env` and fill in the runtime account. Leave `DEMO_SEED=false` for production.
 7. For local fictional data, set `DEMO_SEED=true` and a new `DEMO_PASSWORD` of at least 12 characters. Set `DB_ADMIN_USER` / `DB_ADMIN_PASSWORD` in your environment, then run `npm run db:seed`.
 8. Run `npm run dev`.

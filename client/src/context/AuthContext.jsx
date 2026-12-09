@@ -4,6 +4,30 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [expired, setExpired] = useState(false);
+  const [avatar, setAvatar] = useState(null);
+  const [avatarRevision, setAvatarRevision] = useState(0);
+  const token = session?.token;
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    let url;
+    api('/auth/avatar', {
+      download: true,
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
+    })
+      .then((blob) => {
+        if (!blob || controller.signal.aborted) return;
+        url = URL.createObjectURL(blob);
+        setAvatar({ token, revision: avatarRevision, url });
+      })
+      .catch(() => {
+        /* Initials remain available when the image cannot be loaded. */
+      });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [token, avatarRevision]);
   useEffect(() => {
     onSessionExpired(() => {
       setSessionToken(null);
@@ -24,6 +48,10 @@ export function AuthProvider({ children }) {
       setSessionToken(null);
       setSession(null);
     }
+  }
+  async function updateAvatar(photo) {
+    await api('/auth/avatar', { method: 'PATCH', body: { photo } });
+    setAvatarRevision((revision) => revision + 1);
   }
   async function updateName(name) {
     const data = await api('/auth/profile', { method: 'PATCH', body: { name } });
@@ -48,6 +76,9 @@ export function AuthProvider({ children }) {
         user: session?.user,
         expiresAt: session?.expiresAt,
         expired,
+        avatarUrl:
+          avatar?.token === token && avatar?.revision === avatarRevision ? avatar.url : null,
+        updateAvatar,
         signIn,
         signOut,
         updateName,

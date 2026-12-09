@@ -570,6 +570,53 @@ test('coordinators can change staff roles with session revocation and assignment
   );
   assert.equal(count, 2);
 });
+test('accounts can replace and remove only their own private profile picture', async () => {
+  const path = '/api/auth/avatar';
+  const first = await sharp({
+    create: { width: 512, height: 256, channels: 3, background: '#377350' },
+  })
+    .withMetadata({ orientation: 6 })
+    .jpeg()
+    .toBuffer();
+  const second = await sharp({
+    create: { width: 12, height: 12, channels: 3, background: '#754d89' },
+  })
+    .png()
+    .toBuffer();
+  const firstPhoto = `data:image/jpeg;base64,${first.toString('base64')}`;
+  const secondPhoto = `data:image/png;base64,${second.toString('base64')}`;
+  const save = (photo, extra = {}, headers = auth('reporter')) =>
+    request(app)
+      .patch(path)
+      .set(headers)
+      .send({ photo, ...extra });
+  assert.equal((await request(app).get(path)).status, 401);
+  assert.equal((await save(firstPhoto, {}, {})).status, 401);
+  assert.equal((await request(app).get(path).set(auth('reporter'))).status, 204);
+  assert.equal((await save(firstPhoto, { userId: sessions.maintenance.user.id })).status, 400);
+  assert.equal((await save(firstPhoto)).status, 204);
+  const served = await request(app).get(path).set(auth('reporter'));
+  assert.equal(served.status, 200);
+  assert.match(served.headers['content-type'], /^image\/jpeg/);
+  assert.equal(served.headers['cache-control'], 'no-store');
+  const metadata = await sharp(served.body).metadata();
+  assert.equal(metadata.width, 128);
+  assert.equal(metadata.height, 256);
+  assert.equal(metadata.exif, undefined);
+  assert.equal((await request(app).get(path).set(auth('maintenance'))).status, 204);
+  assert.equal((await save('data:image/png;base64,aW52YWxpZA==')).status, 400);
+  assert.deepEqual((await request(app).get(path).set(auth('reporter'))).body, served.body);
+  assert.equal((await save(secondPhoto)).status, 204);
+  const replacement = await request(app).get(path).set(auth('reporter'));
+  assert.equal((await sharp(replacement.body).metadata()).width, 12);
+  assert.equal((await save(null)).status, 204);
+  assert.equal((await request(app).get(path).set(auth('reporter'))).status, 204);
+  const [[{ count }]] = await pool.execute(
+    "SELECT COUNT(*) AS count FROM audit_logs WHERE entity_id=? AND action IN ('user.avatar_saved','user.avatar_removed')",
+    [sessions.reporter.user.id],
+  );
+  assert.equal(count, 3);
+});
 test('logout revokes the bearer token immediately', async () => {
   const r = await request(app).post('/api/auth/logout').set(auth('reporter'));
   assert.equal(r.status, 204);

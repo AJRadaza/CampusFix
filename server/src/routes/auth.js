@@ -9,7 +9,9 @@ import { authenticate, hashToken } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errors.js';
 import { audit } from '../repositories/audit.js';
 import { sendPasswordReset } from '../services/mail.js';
+import { avatarsRouter } from './avatars.js';
 export const authRouter = Router();
+authRouter.use('/avatar', authenticate, avatarsRouter);
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
