@@ -19,9 +19,8 @@ export default function Landing() {
         <nav aria-label="Site navigation">
           <a href="#how-it-works">How it works</a>
           <a href="#why-campusfix">Why CampusFix</a>
-          <Link to="/login">Sign in</Link>
-          <Link className="button primary" to="/register">
-            Join the community
+          <Link className="button primary" to="/login">
+            Sign in
           </Link>
         </nav>
       </header>
