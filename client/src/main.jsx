@@ -14,6 +14,7 @@ import { Equipment } from './pages/Equipment';
 import { Analytics } from './pages/Analytics';
 import { Audit } from './pages/Audit';
 import { Profile } from './pages/Profile';
+import Assistant from './pages/Assistant';
 import { Help } from './pages/Help';
 
 import { Privacy, Verification, NotFound } from './pages/PublicPages';
@@ -66,6 +67,7 @@ function App() {
                 <Route path="reports/:id" element={<ReportDetail />} />
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="profile" element={<Profile />} />
+                <Route path="assistant" element={<Assistant />} />
                 <Route path="help" element={<Help />} />
                 <Route element={<Protected roles={['coordinator', 'reporter']} />}>
                   <Route path="new" element={<ReportForm />} />

@@ -133,6 +133,9 @@ export default function ReportDetail() {
         action={
           <div className="heading-actions">
             <StatusBadge status={report.status} />
+            <Link className="button secondary" to={`/app/assistant?report=${id}`}>
+              Ask about this report
+            </Link>
             <button
               className="icon-button"
               aria-label="Refresh report"

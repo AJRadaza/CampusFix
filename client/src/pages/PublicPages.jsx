@@ -62,8 +62,11 @@ export function Privacy() {
         </p>
         <h2>AI and other services</h2>
         <p>
-          This release uses QR-based verification as its emerging-technology feature. No report data
-          is sent to an AI service.
+          The CampusFix Assistant shows live status and available next steps. For approved classroom
+          demo accounts and fictional reports, it can send status labels, workflow steps and demo
+          queue counts to Google Gemini for an explanation. Google may use free-tier requests and
+          responses to improve its products. The assistant keeps names, emails, report references,
+          descriptions, photos and room locations within CampusFix.
         </p>
         <p>
           Vercel hosts the web interface, and Railway hosts the API and database. Password-reset
@@ -74,8 +77,8 @@ export function Privacy() {
           reset emails.
         </p>
         <p className="muted">
-          Project notice updated 29 November 2026. This notice is a project design statement and
-          does not claim formal legal compliance.
+          Project notice updated 9 December 2026. This notice is a project design statement and does
+          not claim formal legal compliance.
         </p>
         <Link className="button primary" to="/">
           Back to CampusFix

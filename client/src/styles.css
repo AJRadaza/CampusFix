@@ -2925,3 +2925,58 @@ td small,
 .landing-footer {
   color: #60714e;
 }
+
+.assistant-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.assistant-questions,
+.assistant-answer {
+  padding: 1.5rem;
+}
+
+.assistant-questions h2,
+.assistant-answer-heading,
+.assistant-disclosure {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.assistant-answer-heading {
+  flex-wrap: wrap;
+}
+
+.assistant-questions h2,
+.assistant-answer-heading h2 {
+  margin: 0;
+}
+
+.assistant-questions .field,
+.assistant-answer .details-list {
+  margin: 1rem 0;
+}
+
+.assistant-actions {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+}
+
+.assistant-source,
+.assistant-disclosure {
+  font-size: 0.875rem;
+}
+
+.assistant-disclosure svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 800px) {
+  .assistant-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

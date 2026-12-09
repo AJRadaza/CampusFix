@@ -9,7 +9,7 @@ This is a recording script, not a completed demo video. Use the deployed version
 | 1:15-2:00 | Coordinator reviews the queue, sets priority and assigns maintenance.                           |
 | 2:00-2:45 | Maintenance starts assigned work, adds repair notes and submits for verification.               |
 | 2:45-3:30 | Coordinator verifies and closes. Reporter sees notifications and the updated history.           |
-| 3:30-4:00 | Scan/open the completion QR link; explain the limited public fields.                            |
+| 3:30-4:00 | Open Assistant from the approved fictional report and explain the live status and source. Scan the completion QR if time permits.                            |
 | 4:00-4:30 | Show MySQL report/history/audit evidence and describe least-privilege permissions.              |
 | 4:30-5:00 | Explain assisted access, paper fallback, testing evidence and actual remaining limitations.     |
 

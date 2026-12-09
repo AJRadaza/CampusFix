@@ -82,13 +82,22 @@ img.save(DIAGRAMS/'erd.png')
 # Three-tier architecture and deployment diagram.
 img=PILImage.new('RGB',(1500,760),'#f7faf3');d=ImageDraw.Draw(img)
 d.text((55,35),'CampusFix - three tiers and deployment',font=font(34,True),fill=GREEN)
-for xy,title,lines in [((60,160,400,265),'Presentation',['React + Vite','Role-specific screens','HTTPS frontend (Vercel)','In-memory bearer session']),((550,160,400,265),'Application',['Express REST API (Railway)','Validation and authorization','Workflow transactions','Photo processing / email']),((1040,160,400,265),'Data',['MySQL 8.4+','Normalized tables','Runtime least privilege','Hashed passwords / tokens'])]:draw_box(d,xy,title,lines)
-for x in [465,955]:
- d.line((x,290,x+75,290),fill='#7d985f',width=5);d.polygon([(x+75,290),(x+60,280),(x+60,300)],fill='#7d985f')
-d.text((65,485),'External service: HTTPS email for password reset delivery.',font=font(25),fill=MUTED)
-d.text((65,540),'Public QR verification reads a minimal closed-record view through the API.',font=font(25),fill=MUTED)
-d.text((65,595),'Local verified: Edge / Vite :5173, Express :4000, MySQL on loopback.',font=font(25),fill=MUTED)
-d.text((65,650),'Vercel frontend and Railway API / private MySQL are deployed.',font=font(25,True),fill=GREEN)
+for xy,title,lines in [
+    ((60,160,400,210),'Presentation',['React + Vite on Vercel','Reports, workflow and Assistant','Role-specific screens']),
+    ((550,160,400,210),'Application',['Express REST API on Railway','Authentication and permissions','Workflow, AI context and email']),
+    ((1040,160,400,210),'Data',['MySQL on Railway','Reports, history and audit','Restricted runtime account']),
+]:
+    draw_box(d,xy,title,lines)
+for x,label in [(465,'HTTPS'),(955,'Private network')]:
+    d.line((x,278,x+75,278),fill='#7d985f',width=4)
+    d.polygon([(x+75,278),(x+62,269),(x+62,287)],fill='#7d985f')
+    d.text((x+37,305),label,font=font(15),fill=MUTED,anchor='mm')
+draw_box(d,(240,490,440,167),'Google Gemini API',['Explains limited fictional demo facts','Status and workflow context via HTTPS'])
+draw_box(d,(820,490,440,167),'Brevo email API',['Sends password-reset messages','Delivery through HTTPS'])
+for x,target in [(650,460),(850,1040)]:
+    d.line([(x,370),(x,427),(target,427),(target,488)],fill='#7d985f',width=4)
+    d.polygon([(target,488),(target-9,475),(target+9,475)],fill='#7d985f')
+d.text((65,710),'CampusFix reads live status from MySQL. Staff make workflow decisions.',font=font(25,True),fill=GREEN)
 img.save(DIAGRAMS/'architecture.png')
 
 # Workflow follows a left-to-right review path, then right-to-left repair path.
@@ -141,13 +150,13 @@ heading('Problem and objectives')
 add('The project context describes fragmented verbal reporting and limited visibility after a fault is reported. CampusFix aims to centralize requests, keep responsibility visible and preserve maintenance history. These needs are hypotheses from the prior project context, not findings from completed interviews.')
 heading('Users and boundaries')
 table(['Role','Permitted work'],[['Reporter','Create, read, edit before assignment, cancel, track own reports and receive notifications.'],['Coordinator','Review the queue, request information, reject, assign, prioritize, verify closure, record equipment, assist reporters, export and inspect audit.'],['Maintenance','Read assigned work, start repairs, save progress and submit resolution notes.']],[105,390])
-add('The implementation excludes student records, grades, precise GPS tracking, public report browsing, purchasing and autonomous repair decisions. The minimum feature set uses QR completion verification instead of an AI API. Teacher approval of the alternative CampusFix topic must be confirmed.')
+add('The implementation excludes student records, grades, precise GPS tracking, public report browsing, purchasing and autonomous repair decisions. CampusFix supports QR completion verification and a Gemini assistant for the classroom demonstration. Teacher approval of the alternative CampusFix topic must be confirmed.')
 heading('Measurable non-functional targets')
 table(['Quality','Target and status'],[['Security','Every protected endpoint rejects anonymous access and enforces role/ownership checks; tested locally.'],['Performance','Target: core screens usable within 3 seconds on a standard connection; production measurement pending.'],['Usability','Target: at least 80% unaided task success across five participants; study pending.'],['Reliability','Target: daily backups, recovery point <=24 hours, recovery time <=1 hour; local restore works, operational timing pending.'],['Maintainability','Named layers, consistent formatting, passing lint/integration/build checks and documented setup.']],[105,390]);page()
 
 title('2. Requirements and SWOT')
 add('The supplied assessment guidelines define minimum functionality, cross-layer traceability and submission evidence. Proposed dates and rubric defaults still require instructor confirmation.')
-table(['Feature','Implementation'],[['Authentication / roles','Registration restricted to Reporter, opaque revocable sessions, server permissions.'],['Core transaction','Submit, view, edit and cancel; row locking and version checks.'],['Workflow','Six main states with history and correction/rejection paths.'],['Feedback / staff tools','Notifications, searchable filtered queue, assignments, analytics, audit.'],['Inclusive access','Coordinator-assisted submission and a documented paper fallback.'],['Emerging technology','QR lookup for coordinator-verified completions; no personal fields in public result.']],[130,365])
+table(['Feature','Implementation'],[['Authentication / roles','Registration restricted to Reporter, opaque revocable sessions, server permissions.'],['Core transaction','Submit, view, edit and cancel; row locking and version checks.'],['Workflow','Six main states with history and correction/rejection paths.'],['Feedback / staff tools','Notifications, searchable filtered queue, assignments, analytics, audit.'],['Inclusive access','Coordinator-assisted submission and a documented paper fallback.'],['Emerging technology','QR completion lookup and a Gemini assistant that explains live demo report status.']],[130,365])
 heading('SWOT of the described manual process')
 table(['Strengths','Weaknesses'],[['Familiar face-to-face help; usable without devices.','Verbal requests can be lost; progress and ownership are difficult to inspect.']], [247,248])
 table(['Opportunities','Threats'],[['Standard paper references and clearer desk handoffs.','Paper damage, lost history, ambiguous responsibility and delayed escalation.']], [247,248])
@@ -164,7 +173,7 @@ add('Local development runs Vite on loopback port 5173 and Express on port 4000,
 heading('Reliability at ten times the users')
 add('Measure query latency and connection-pool wait time before scaling. Queues use indexes and 20-row pages. Multiple API instances require a distributed rate-limit store. Large photo volumes should move to private object storage. A mail queue, centralized append-only audit sink, encrypted backups and health alerts would strengthen an approved campus rollout. See the deployment guide for configuration and verification steps.')
 heading('External services')
-add('Password reset uses Brevo over HTTPS on free Railway hosting. Actual Gmail inbox delivery, the hosted link destination and single-use reset security were verified. Brevo IP blocking remains enabled; its allowlist must be rechecked if Railway egress changes. Future email opens/clicks use anonymous tracking. Local development writes reset mail to an ignored directory. Google Fonts supplies optional typefaces with system fallbacks. QR verification calls the same backend; no AI API receives report data in this release.');page()
+add('Brevo sends password-reset emails over HTTPS. Inbox delivery and single-use resets were verified. Recheck its IP allowlist if Railway egress changes. Gemini explains limited fictional report status and workflow facts for approved demo accounts. QR verification reads from the same API.');page()
 
 title('4. Business process and integration')
 pic('workflow.png',495,330)
@@ -217,17 +226,17 @@ add('A closed maintenance report generates a QR link. Scanning it opens a public
 add('This improves an existing process: a completion reference can be checked against the recorded coordinator verification instead of relying only on a paper claim or screenshot. The QR code is a convenient pointer to a live record. It is not an unforgeable signature and cannot prove the physical quality of a repair.')
 heading('Human responsibility and failure behavior')
 add('Maintenance personnel supply resolution notes. A coordinator makes the final verification decision. The system prevents technicians from closing their own work. If the API/database is unavailable, the verification page shows an error and does not claim the repair is verified.')
-heading('AI consideration')
-add('The guidelines allow an emerging-technology alternative. This release deliberately implements QR verification and makes no external AI call. A future assistant would need an explicit AI label, minimum authorized context, no personal fields, no final approval power, prompt-injection resistance and a graceful unavailable-service fallback. AI misinformation remains in the risk register as a proposed-extension risk, not a claim that the current app uses AI.')
+heading('Gemini assistant with live context')
+add('Reporters can open Assistant from the workspace or from a report, ask a guided question and see the live status, available actions and a link to the source. Express checks ownership and role before querying MySQL. For approved fictional records, it passes the current status and workflow rules to Gemini for a plain-language explanation. This helps people answer routine progress questions without asking staff. CampusFix labels the response source and displays authoritative database facts separately. The app shows built-in guidance if Gemini is unavailable. Staff approve and close requests through the existing workflow.')
 heading('Digitization and transformation')
 table(['Feature','Classification and explanation'],[['Digital issue form','Digitization: captures a previously verbal/paper report electronically.'],['Equipment event history','Digitization: converts history-card entries to searchable structured records.'],['Role-based assignment and verification','Digital transformation: changes handoffs and accountability across staff roles.'],['Notifications and QR lookup','Digital transformation: adds proactive progress visibility and external completion checks.']],[170,325]);page()
 
 title('11. Ethics, risk and digital trust')
 add('Likelihood and impact use 1 (low) to 5 (high). Score = likelihood x impact. Low 1-4, Moderate 5-9, High 10-15, Critical 16-25. Scores are planning judgments, not measured incident probabilities.')
-table(['Risk','L','I','Score / level','Mitigation'],[['Data breach','3','5','15 High','Minimize fields; enforce ownership; hash credentials; TLS in production; review exports.'],['System downtime','3','4','12 High','Paper reference log, health checks, daily backup and isolated restore drills.'],['False or duplicate report','3','3','9 Moderate','Coordinator review, history notes, ability to reject and cancel.'],['AI misinformation (future extension)','3','4','12 High','No AI in current release; future assistant advisory only, minimal context, human final decision.'],['Credential abuse','3','4','12 High','Rate limits, strong passwords, short sessions, neutral reset response and revocation.'],['QR link sharing','2','3','6 Moderate','Expose only minimal completion fields; random resource ID; future dedicated revocable tokens.'],['Deployment cost or expiry','3','3','9 Moderate','Confirm plan terms and ownership, monitor service status and keep a backup demo.']],[92,21,21,83,278])
+table(['Risk','L','I','Score / level','Mitigation'],[['Data breach','3','5','15 High','Minimize fields; enforce ownership; hash credentials; TLS in production; review exports.'],['System downtime','3','4','12 High','Paper reference log, health checks, daily backup and isolated restore drills.'],['False or duplicate report','3','3','9 Moderate','Coordinator review, history notes, ability to reject and cancel.'],['AI misinformation','3','4','12 High','Show live database facts beside labeled AI explanations. Keep decisions with staff and use built-in guidance as a fallback.'],['Credential abuse','3','4','12 High','Rate limits, strong passwords, short sessions, neutral reset response and revocation.'],['QR link sharing','2','3','6 Moderate','Expose only minimal completion fields; random resource ID; future dedicated revocable tokens.'],['Deployment cost or expiry','3','3','9 Moderate','Confirm plan terms and ownership, monitor service status and keep a backup demo.']],[92,21,21,83,278])
 heading('Six ethical questions')
-add('<b>Legal?</b> Seek university approval and review applicable policy before real data collection. <b>Fair?</b> Keep assisted and paper access. <b>Privacy?</b> Collect name/email and maintenance facts only, with consent and limited visibility. <b>Harm?</b> Do not treat a report as emergency dispatch or let software decide repair quality. <b>Understandable?</b> Explain status and data use in plain language. <b>Publicly explainable?</b> Record human decisions, limitations and AI assistance transparently.')
-add('Digital trust rests on authentication, auditability, transparent status and a clear privacy notice. Production must verify encryption, retention ownership, incident response and a data-protection contact before collecting real student information. These design measures do not constitute a legal compliance certification. See the National Privacy Commission source in References.');page()
+add('<b>Legal?</b> Seek university approval and review applicable policy before real data collection. <b>Fair?</b> Keep assisted and paper access. <b>Privacy?</b> Collect name/email and maintenance facts only, with consent and limited visibility. Restrict Gemini to fictional demo status and workflow facts. <b>Harm?</b> Do not treat a report as emergency dispatch or let software decide repair quality. <b>Understandable?</b> Explain status and data use in plain language. <b>Publicly explainable?</b> Label AI explanations, show the source record and document human decisions.')
+add('Digital trust rests on authentication, auditability, transparent status and a clear privacy notice. HTTPS, private API-to-database networking and restricted accounts protect access. The privacy notice explains Gemini and email delivery. Monitor service health and review changes before release. An official campus rollout must verify encryption, retention ownership, incident response and a data-protection contact before collecting real student information. These design measures do not constitute a legal compliance certification. See the National Privacy Commission source in References.');page()
 
 title('12. Integration traceability matrix')
 table(['Requirement','UI / interaction','API and logic','Tables / protection','Risk or ethical concern'],[
@@ -241,6 +250,7 @@ table(['Requirement','UI / interaction','API and logic','Tables / protection','R
  ['Assisted access','Assisted report / help page','POST /reports; assisted=true','reporter_id and created_by audited','Inclusive access; valid consent'],
  ['Summary / export','Analytics and CSV action','GET /summary; /export','scoped aggregate queries; C export','Minimize exported identity'],
  ['QR verification','QR card / public result','GET /verify/:id; Closed only','report + closure event, minimal fields','Link sharing and false claims'],
+ ['AI assistant','Assistant and report shortcut','GET/POST /assistant; filtered Gemini context','reports and audit_logs; role scope; fictional allowlist','Incorrect explanations or excessive disclosure'],
  ['Audit access','Coordinator audit view','GET /audit; access logging','append-only audit privileges','Traceability with limited access'],
  ['Password recovery','Request/reset screens','forgot/reset endpoints; one-use','password_resets, users, sessions','Recovery security and service outage'],
  ],[76,104,110,110,95])
@@ -248,7 +258,7 @@ add('The same report ID joins the UI action, REST response, database row, status
 
 title('13. Testing, limitations and submission')
 heading('Local evidence')
-add('The final automated suite contains 32 passing tests against a fresh MySQL database and a temporary least-privilege account. It covers the main repair cycle, correction, cancellation, assignment restrictions, registration privilege injection, unauthorized record access, image validation, SQL injection search, CSV/summary/audit access, notifications, logout, reset replay, session revocation and UTC timestamps.')
+add('The final automated suite contains 33 passing tests against a fresh MySQL database and a temporary least-privilege account. It covers the main repair cycle, correction, cancellation, assignment restrictions, registration privilege injection, unauthorized record access, image validation, SQL injection search, CSV/summary/audit access, notifications, logout, reset replay, session revocation and UTC timestamps. The assistant test checks access, outbound context and fallback with a simulated Gemini response.')
 add('The database restore drill compared all rows in all 12 tables. Microsoft Edge checks verified login, report submission, success feedback and cancellation. ESLint and the production frontend build are required final checks. Dependency audit and responsive review results belong in the verification record; do not infer formal accessibility certification from them.')
 add('Hosted evidence: all three roles authenticated, a fictional request passed submission through coordinator closure, six history states and notifications persisted, public QR lookup excluded private details, and logout revoked the session. See docs/hosted-verification.json. Private source: https://github.com/AJRadaza/CampusFix.')
 heading('Known limitations')
@@ -269,6 +279,7 @@ refs=[
  'National Privacy Commission. (2012). Republic Act No. 10173: Data Privacy Act of 2012. https://privacy.gov.ph/data-privacy-act/',
  'Meta Open Source. (n.d.). React. https://react.dev/',
  'Lucide. (n.d.). Lucide React. https://lucide.dev/guide/packages/lucide-react',
+ 'Google. (n.d.). Gemini API additional terms. https://aistudio.google.com/docs/terms',
  'OpenAI. (n.d.). Codex [AI coding assistant]. https://openai.com/codex/',
 ]
 for ref in refs:add(escape(ref),'SmallText')

@@ -30,6 +30,8 @@ Roles: **R** reporter, **C** coordinator, **M** maintenance. Ownership/assignmen
 | GET    | /summary                 | R C M                   | Scoped status/category/week counts, close-time average |
 | GET    | /export                  | C                       | CSV, latest 10,000 records, formula-safe cells         |
 | GET    | /audit                   | C                       | Latest audit entries, 50/page                          |
+| GET    | /assistant               | R C M                   | Up to 20 accessible reports and demo availability      |
+| POST   | /assistant               | R C M, rate limited     | Live status, next steps or scoped counts and guidance  |
 | GET    | /verify/:id              | Public, rate limited    | Closed record only, minimal fields                     |
 
 ## Registration example
@@ -96,3 +98,10 @@ PATCH /reports/:id takes title, description, categoryId, locationId, optional eq
 `{ "message": "Plain-language explanation.", "requestId": "<optional-correlation-id>" }`.
 
 400 invalid input, 401 missing/expired session, 403 forbidden role/origin, 404 missing or inaccessible record, 409 duplicate/stale/invalid transition, 413 oversized body, 429 rate limit, 500 unexpected failure. Stack traces, SQL text and credentials are never returned. Health returns 503 for database downtime. Clients must show an error rather than assume an unsaved report exists.
+
+
+## Assistant
+GET /assistant accepts an optional `reportId` to prioritize a report opened from its detail page.
+POST /assistant accepts `{ "question": "status", "reportId": "<uuid>" }`, the same shape with `"next"`, or `{ "question": "summary" }`.
+The response includes `facts` from MySQL, `checkedAt`, `explanation` and `source` (`gemini` or `campusfix`).
+The existing report access rules determine visibility. The maintenance summary counts assignments. Inaccessible report IDs return 404.

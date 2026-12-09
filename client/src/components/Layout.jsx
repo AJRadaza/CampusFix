@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   LifeBuoy,
+  MessageCircle,
   UserRound,
   Leaf,
 } from 'lucide-react';
@@ -57,6 +58,7 @@ export default function Layout() {
     ...(user.role !== 'maintenance'
       ? [['/app/new', Plus, user.role === 'coordinator' ? 'Assisted report' : 'New report']]
       : []),
+    ['/app/assistant', MessageCircle, 'Assistant'],
     ['/app/notifications', Bell, 'Notifications'],
     ...(user.role !== 'reporter' ? [['/app/equipment', Package, 'Equipment']] : []),
     ...(user.role === 'coordinator'

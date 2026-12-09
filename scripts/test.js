@@ -70,6 +70,9 @@ try {
     DEMO_SEED: 'true',
     DEMO_PASSWORD: demoPassword,
     MAIL_PROVIDER: 'local',
+    GEMINI_API_KEY: 'mocked-in-integration-tests',
+    GEMINI_DEMO_ACCOUNT_IDS: '',
+    GEMINI_DEMO_REPORT_IDS: '',
   };
   const seed = spawnSync(process.execPath, [fileURLToPath(new URL('./seed.js', import.meta.url))], {
     env: { ...common, DB_USER: process.env.DB_ADMIN_USER || 'root', DB_PASSWORD: adminPassword },

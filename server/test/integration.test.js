@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { readdir, readFile } from 'node:fs/promises';
 import { app } from '../src/app.js';
 import { pool } from '../src/config/database.js';
+import { demoAccountIds, demoReportIds } from '../src/services/assistant.js';
 if (!process.env.DB_NAME?.startsWith('campusfix_test_'))
   throw new Error('Tests must run in an isolated test database through npm test.');
 const sessions = {};
@@ -104,6 +105,84 @@ test('ownership and assignment restrictions are enforced on server', async () =>
   }
   const r = await request(app).get('/api/audit').set(auth('reporter'));
   assert.equal(r.status, 403);
+});
+test('assistant scopes lookups before calling Gemini and sends only demo workflow facts', async (t) => {
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      candidates: [
+        {
+          finishReason: 'STOP',
+          content: {
+            parts: [
+              {
+                text: JSON.stringify({
+                  explanation: 'A coordinator has yet to start reviewing your report.',
+                }),
+              },
+            ],
+          },
+        },
+      ],
+    }),
+  );
+  demoAccountIds.add(sessions.reporter.user.id);
+  demoReportIds.add(reportId);
+  t.after(() => {
+    demoAccountIds.clear();
+    demoReportIds.clear();
+  });
+  const ask = (headers, extra = {}) =>
+    request(app)
+      .post('/api/assistant')
+      .set(headers)
+      .send({ question: 'status', reportId, ...extra });
+  assert.equal((await ask({})).status, 401);
+  const other = { Authorization: `Bearer ${outsider.token}` };
+  assert.equal((await ask(other)).status, 404);
+  assert.equal((await ask(auth('maintenance'))).status, 404);
+  assert.equal(
+    (await ask(auth('reporter'), { text: 'This field must stay out of the provider request.' }))
+      .status,
+    400,
+  );
+  const list = await request(app).get('/api/assistant').query({ reportId }).set(other);
+  assert.deepEqual(list.body.reports, []);
+  assert.equal(provider.mock.callCount(), 0);
+
+  const coordinator = await ask(auth('coordinator'));
+  assert.equal(coordinator.body.source, 'campusfix');
+  assert.equal(provider.mock.callCount(), 0);
+  const report = await ask(auth('reporter'));
+  assert.equal(report.body.source, 'gemini');
+  assert.equal(report.body.facts.status, 'Submitted');
+  assert.equal(report.body.facts.id, reportId);
+  assert.equal(provider.mock.callCount(), 1);
+  const [url, options] = provider.mock.calls[0].arguments;
+  assert.match(url, /^https:\/\/generativelanguage\.googleapis\.com\//);
+  const body = JSON.parse(options.body);
+  assert.deepEqual(JSON.parse(body.contents[0].parts[0].text), {
+    question: 'status',
+    status: 'Submitted',
+    meaning: 'Your report is waiting for a coordinator to review it.',
+    allowedActions: ['Cancelled'],
+  });
+  assert.equal(body.tools, undefined);
+  assert.ok(!options.body.includes(report.body.facts.reference));
+  assert.ok(!options.body.includes(sessions.reporter.user.id));
+
+  provider.mock.mockImplementation(async () => Response.json({}, { status: 429 }));
+  const fallback = await ask(auth('reporter'));
+  assert.equal(fallback.body.source, 'campusfix');
+  assert.equal(fallback.body.facts.status, 'Submitted');
+  const summary = await request(app)
+    .post('/api/assistant')
+    .set(auth('reporter'))
+    .send({ question: 'summary' });
+  assert.equal(summary.body.source, 'campusfix');
+  assert.equal(summary.body.facts.total, 7);
+  assert.deepEqual(summary.body.facts.counts[0], { status: 'Submitted', count: 2 });
+  assert.equal(summary.body.facts.awaitingReview, 3);
+  assert.equal(provider.mock.callCount(), 2);
 });
 test('report can be edited before review', async () => {
   const r = await request(app)

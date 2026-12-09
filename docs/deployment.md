@@ -88,3 +88,12 @@ Measure query latency and pool wait time first. Keep indexed per-user queues and
 - Render. (n.d.). Deploy a Node Express app. https://render.com/docs/deploy-node-express-app
 - Render. (n.d.). Environment variables and secrets. https://render.com/docs/configure-environment-variables
 - Vercel. (n.d.). Vite on Vercel. https://vercel.com/docs/frameworks/frontend/vite
+
+
+## CampusFix Assistant
+
+The assistant works with built-in guidance and live MySQL data. To enable Gemini for the classroom demo, set `GEMINI_API_KEY` privately on the API service and set `GEMINI_DEMO_ACCOUNT_IDS` and `GEMINI_DEMO_REPORT_IDS` to comma-separated UUIDs of approved adult demo accounts and fictional reports. The default model is `gemini-3.5-flash-lite`. Use an existing free API project and [Google's API terms](https://aistudio.google.com/docs/terms) when selecting data for the demo.
+
+Gemini receives the selected question type, status, public workflow rules and available transitions. Queue counts are eligible only when every counted report is a configured fictional record. No user-entered text, report reference, personal identifier or photo goes to Gemini. Keep the key off the client and out of Git, and use Railway CLI stdin to store it. The API writes only question type and response source to the assistant audit event, alongside normal audit metadata.
+
+For a live check, open a configured fictional report with an approved demo account. Select **Ask about this report** and confirm the status matches the report and the answer says **Gemini explanation**. If the label is **CampusFix guidance**, the backend used its built-in fallback.
