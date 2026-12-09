@@ -1,5 +1,6 @@
 // Run only once on a newly installed local MySQL server. Secrets stay in ignored files.
 import mysql from 'mysql2/promise';
+import { applySchema } from './apply-schema.js';
 import { randomBytes } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
@@ -35,12 +36,7 @@ try {
   ]);
   // New installation only: do not overwrite credentials if the app env already exists.
   await connection.query('USE campusfix');
-  const sql = await readFile(new URL('database/schema.sql', root), 'utf8');
-  for (const statement of sql
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean))
-    await connection.query(statement);
+  await applySchema(connection);
   for (const table of ['roles', 'categories', 'locations'])
     await connection.query(`GRANT SELECT ON campusfix.${table} TO 'campusfix_app'@'localhost'`);
   for (const table of [
@@ -54,7 +50,7 @@ try {
     await connection.query(
       `GRANT SELECT,INSERT,UPDATE ON campusfix.${table} TO 'campusfix_app'@'localhost'`,
     );
-  for (const table of ['status_history', 'audit_logs'])
+  for (const table of ['status_history', 'audit_logs', 'report_progress_photos'])
     await connection.query(
       `GRANT SELECT,INSERT ON campusfix.${table} TO 'campusfix_app'@'localhost'`,
     );

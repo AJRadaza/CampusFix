@@ -24,6 +24,8 @@ MySQL 8.4.13 is running on Railway. For a fresh installation, provision MySQL 8.
 
 Railway table viewer: both `MYSQL_DATABASE` and `MYSQLDATABASE` on the MySQL service are set to `campusfix`, matching the API database. Leaving the template default `railway` makes the Data tab show an empty schema even while the API uses the populated `campusfix` schema. The metadata was corrected on 3 December 2026 without restarting MySQL; all 12 tables appeared in the Data tab.
 
+Maintenance photo updates require `database/migrations/001-maintenance-progress-photos.sql`. Apply it as the database administrator before releasing the updated API, then grant the existing runtime account `SELECT, INSERT` on `campusfix.report_progress_photos`. Use the runtime account's existing host restriction. The new table links each photo to one status history entry.
+
 Use private networking or provider firewall restrictions. Provision real staff accounts through an administrator using bcrypt hashes. Demo seeding is intentionally disabled when NODE_ENV=production. Do not expose this Mac's MySQL port to the internet.
 
 ## Railway API (deployed)

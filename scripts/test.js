@@ -1,5 +1,6 @@
 // Integration tests use a fresh, isolated MySQL database and a least-privilege account.
 import mysql from 'mysql2/promise';
+import { applySchema } from './apply-schema.js';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
@@ -33,12 +34,7 @@ try {
   await admin.query(`CREATE DATABASE ${dbName} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
   await admin.query('CREATE USER ?@? IDENTIFIED BY ?', [dbUser, clientHost, password]);
   await admin.query(`USE ${dbName}`);
-  const schema = await readFile(new URL('../database/schema.sql', import.meta.url), 'utf8');
-  for (const statement of schema
-    .split(';')
-    .map((s) => s.trim())
-    .filter(Boolean))
-    await admin.query(statement);
+  await applySchema(admin);
   for (const table of ['roles', 'categories', 'locations'])
     await admin.query(
       `GRANT SELECT ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
@@ -54,7 +50,7 @@ try {
     await admin.query(
       `GRANT SELECT,INSERT,UPDATE ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );
-  for (const table of ['status_history', 'audit_logs'])
+  for (const table of ['status_history', 'audit_logs', 'report_progress_photos'])
     await admin.query(
       `GRANT SELECT,INSERT ON ${dbName}.${table} TO ${mysql.escape(dbUser)}@${mysql.escape(clientHost)}`,
     );

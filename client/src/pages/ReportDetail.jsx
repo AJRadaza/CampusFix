@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { MapPin, UserRound, CalendarDays, ClipboardCheck, Pencil, RefreshCw } from 'lucide-react';
 import QRCode from 'qrcode';
+import { ProgressPhoto, ProgressPhotoForm } from '../components/ProgressPhoto';
 import { useAuth } from '../context/AuthContext';
 import { api, formatDate } from '../lib/api';
 import {
@@ -26,9 +27,13 @@ const labels = {
   Cancelled: 'Cancel report',
 };
 export default function ReportDetail() {
-  const { id } = useParams(),
-    { user } = useAuth(),
-    location = useLocation();
+  const { id } = useParams();
+  return <ReportDetailContent key={id} id={id} />;
+}
+
+function ReportDetailContent({ id }) {
+  const { user } = useAuth();
+  const location = useLocation();
   const [photo, setPhoto] = useState('');
   const [data, setData] = useState(null),
     [staff, setStaff] = useState([]),
@@ -82,16 +87,21 @@ export default function ReportDetail() {
   }, [data, id]);
   async function transition(event) {
     event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    if (await saveTransition(values)) form.reset();
+  }
+  async function saveTransition(values) {
     setBusy(true);
     setError('');
     setSuccess('');
-    const values = Object.fromEntries(new FormData(event.currentTarget));
     try {
       const result = await api(`/reports/${id}/transitions`, {
         method: 'POST',
         body: {
           status: values.status,
           note: values.note,
+          ...(values.photo ? { photo: values.photo } : {}),
           version: data.report.version,
           ...(values.status === 'Assigned' ? { assigneeId: values.assigneeId } : {}),
           ...(user.role === 'coordinator' && !['Cancelled', 'Submitted'].includes(values.status)
@@ -101,9 +111,10 @@ export default function ReportDetail() {
       });
       setSuccess(result.message);
       setReload((n) => n + 1);
-      event.target.reset();
+      return true;
     } catch (e) {
       setError(e.message);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -117,6 +128,10 @@ export default function ReportDetail() {
     );
   const { report, history } = data;
   const own = report.reporter_id === user.id;
+  const canPostProgressPhoto =
+    user.role === 'maintenance' &&
+    report.assignee_id === user.id &&
+    report.status === 'In Progress';
   const available = [
     ...(actions[user.role]?.[report.status] || []),
     ...(own && user.role !== 'reporter' ? actions.reporter[report.status] || [] : []),
@@ -223,17 +238,19 @@ export default function ReportDetail() {
                     className={`timeline-marker ${i === history.length - 1 ? 'current' : ''}`}
                   />
                   <div className="timeline-title">
-                    <strong>{entry.to_status}</strong>
+                    <strong>{entry.has_photo ? 'Progress photo' : entry.to_status}</strong>
                     <time>{formatDate(entry.created_at)}</time>
                   </div>
                   <p>{entry.note}</p>
                   <small>{entry.actor_name}</small>
+                  {Boolean(entry.has_photo) && <ProgressPhoto reportId={id} eventId={entry.id} />}
                 </li>
               ))}
             </ol>
           </section>
         </div>
         <aside className="detail-aside">
+          {canPostProgressPhoto && <ProgressPhotoForm busy={busy} onSave={saveTransition} />}
           {available.length > 0 ? (
             <form className="panel action-card" onSubmit={transition}>
               <h2>{user.role === 'reporter' ? 'Manage your report' : 'Next action'}</h2>

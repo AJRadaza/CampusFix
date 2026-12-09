@@ -21,6 +21,7 @@ Roles: **R** reporter, **C** coordinator, **M** maintenance. Ownership/assignmen
 | GET    | /reports/:id             | Owner, C, assigned M    | Details and visible history; audit access              |
 | PATCH  | /reports/:id             | Owner before assignment | Edit Submitted or Needs Information                    |
 | POST   | /reports/:id/transitions | State/role dependent    | Versioned workflow update with note                    |
+| GET    | /reports/:id/history/:eventId/photo | Owner, C, assigned M | Private progress JPEG from one timeline event |
 | GET    | /reports/:id/photo       | Owner, C, assigned M    | Re-encoded JPEG, audited access                        |
 | GET    | /equipment               | R C M                   | Asset tags, category, location and condition           |
 | POST   | /equipment               | C                       | Add an equipment record                                |
@@ -105,3 +106,17 @@ GET /assistant accepts an optional `reportId` to prioritize a report opened from
 POST /assistant accepts `{ "question": "status", "reportId": "<uuid>" }`, the same shape with `"next"`, or `{ "question": "summary" }`.
 The response includes `facts` from MySQL, `checkedAt`, `explanation` and `source` (`gemini` or `campusfix`).
 The existing report access rules determine visibility. The maintenance summary counts assignments. Inaccessible report IDs return 404.
+
+
+## Maintenance photo updates
+
+The assigned maintenance account can post an image to `POST /reports/:id/transitions`
+with `status: "In Progress"` and the current `version`. The report must already
+be In Progress. Send `photo` as a JPEG, PNG or WebP data URL up to 2 MB decoded
+and 16 megapixels. The optional `note` becomes the caption.
+
+A photo update advances the report version, adds a timeline entry, and notifies the
+same people as a status update. The report stays In Progress. Each entry retains its
+own re-encoded JPEG. The report detail response indicates attachments with
+`history[].has_photo`. Download the JPEG from
+`GET /reports/:id/history/:eventId/photo` with an authorized session.

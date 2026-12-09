@@ -31,8 +31,8 @@ Sessions stay in browser memory and expire after two hours. Refreshing or closin
 1. Install Node and MySQL from official sources. Start MySQL.
 2. Run `npm ci` at the repository root.
 3. Create a MySQL database named `campusfix`, using `utf8mb4`.
-4. Apply `database/schema.sql` with a migration administrator, then `database/reference-data.sql`.
-5. Create a separate runtime account with the grants in `database/permissions.sql`. Substitute your own generated password in a private session. Do not commit it.
+4. Apply `database/schema.sql` and the SQL files in `database/migrations/` in order with a migration administrator, then apply `database/reference-data.sql`. `npm run db:migrate` applies the schema and migrations when database administrator access is configured.
+5. Create a separate runtime account with the grants in `database/permissions.sql` and grant it `SELECT, INSERT` on `campusfix.report_progress_photos`. Substitute your own generated password in a private session. Do not commit it.
 6. Copy `server/.env.example` to `server/.env` and fill in the runtime account. Leave `DEMO_SEED=false` for production.
 7. For local fictional data, set `DEMO_SEED=true` and a new `DEMO_PASSWORD` of at least 12 characters. Set `DB_ADMIN_USER` / `DB_ADMIN_PASSWORD` in your environment, then run `npm run db:seed`.
 8. Run `npm run dev`.
@@ -80,7 +80,7 @@ Routes validate input with Zod. Repositories use parameterized MySQL queries. Se
 
 ## Editable database ERD
 
-Open [CampusFix-ERD.drawio](docs/diagrams/CampusFix-ERD.drawio) in diagrams.net using **File → Open from → Device**, or import it into an existing diagram using **File → Import from → Device**. The diagram contains all 12 tables, 70 columns and 17 foreign keys from `database/schema.sql`, including keys, SQL types, nullable fields and crow's-foot cardinalities. Tables and their field labels remain editable. The legend explains ENUM values, the composite location uniqueness constraint and the optional single report photo.
+Open [CampusFix-ERD.drawio](docs/diagrams/CampusFix-ERD.drawio) in diagrams.net using **File → Open from → Device**, or import it into an existing diagram using **File → Import from → Device**. The baseline diagram contains the 12 tables, 70 columns and 17 foreign keys from `database/schema.sql`, including keys, SQL types, nullable fields and crow's-foot cardinalities. Tables and their field labels remain editable. The legend explains ENUM values, the composite location uniqueness constraint and the optional single report photo. The progress-photo migration adds `report_progress_photos` with an optional one-to-one link to `status_history.id`.
 
 Regenerate it after schema changes with `python3 scripts/build-erd.py`. The generator uses only Python's standard library and does not read database records or credentials. Its layout and count checks intentionally fail if the table set changes, prompting a layout review.
 
@@ -94,7 +94,7 @@ Sources are in `docs/dbms/`. With Python's ReportLab, Pillow and pypdf dependenc
 
 Submitted → Under Review → Assigned → In Progress → Resolved → Closed.
 
-Needs Information returns to Submitted after reporter correction. Coordinators may reject a report under review. Reporters may cancel before assignment. Maintenance personnel can update only assigned work. A coordinator must verify a resolved repair before closing it. Closed, rejected and cancelled records are final in this release.
+Needs Information returns to Submitted after reporter correction. Coordinators may reject a report under review. Reporters may cancel before assignment. Maintenance personnel can update only assigned work. A coordinator must verify a resolved repair before closing it. Closed, rejected and cancelled records are final in this release. While work is In Progress, the assigned technician can post a photo with an optional caption. Users with report access can open the photo from its timeline entry.
 
 ## Password reset
 

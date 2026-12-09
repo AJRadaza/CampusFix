@@ -248,6 +248,99 @@ test('full workflow includes correction, assignment, repair, verification and QR
   const detail = await request(app).get(`/api/reports/${reportId}`).set(auth('reporter'));
   assert.equal(detail.body.history.length, 9);
 });
+test('assigned maintenance can post private progress photos with optional captions', async () => {
+  const png = await sharp({
+    create: { width: 8, height: 6, channels: 3, background: '#298451' },
+  })
+    .png()
+    .toBuffer();
+  const photo = `data:image/png;base64,${png.toString('base64')}`;
+  const created = await request(app).post('/api/reports').set(auth('reporter')).send(payload());
+  assert.equal(created.status, 201);
+  const id = created.body.id;
+  let revision = 1;
+  const update = (role, status, fields = {}) =>
+    request(app)
+      .post(`/api/reports/${id}/transitions`)
+      .set(auth(role))
+      .send({ status, version: revision, ...fields });
+  const move = async (role, status, fields) => {
+    const result = await update(role, status, fields);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    revision++;
+    return result.body;
+  };
+  await move('coordinator', 'Under Review', { note: 'Ready for maintenance.' });
+  await move('coordinator', 'Assigned', {
+    assigneeId: sessions.maintenance.user.id,
+    note: 'Assign the fixture to maintenance.',
+  });
+  assert.equal((await update('maintenance', 'In Progress', { photo })).status, 409);
+  await move('maintenance', 'In Progress', { note: 'The work has started.' });
+  assert.equal((await update('reporter', 'In Progress', { photo })).status, 403);
+  assert.equal((await update('coordinator', 'In Progress', { photo })).status, 403);
+  assert.equal((await update('maintenance', 'Resolved', { photo })).status, 403);
+  assert.equal(
+    (await update('maintenance', 'In Progress', { photo: 'data:image/png;base64,aW52YWxpZA==' }))
+      .status,
+    400,
+  );
+  assert.equal((await update('maintenance', 'In Progress')).status, 400);
+  const result = await move('maintenance', 'In Progress', { photo });
+  assert.equal(result.message, 'Progress photo added.');
+  assert.equal(
+    (await update('maintenance', 'In Progress', { photo, version: revision - 1 })).status,
+    409,
+  );
+  await move('maintenance', 'In Progress', { photo, note: 'Fixed the connection.' });
+  await move('maintenance', 'Resolved', { note: 'Completed the repair.' });
+  assert.equal((await update('maintenance', 'In Progress', { photo })).status, 409);
+
+  const detail = await request(app).get(`/api/reports/${id}`).set(auth('reporter'));
+  assert.equal(detail.body.report.status, 'Resolved');
+  const events = detail.body.history.filter((event) => event.has_photo);
+  assert.equal(events.length, 2);
+  assert.deepEqual(
+    events.map((event) => event.note),
+    ['Progress photo added.', 'Fixed the connection.'],
+  );
+  assert.equal(events[0].to_status, 'In Progress');
+  assert.equal(events[0].image_data, undefined);
+  const path = `/api/reports/${id}/history/${events[0].id}/photo`;
+  for (const role of ['reporter', 'maintenance', 'coordinator']) {
+    const image = await request(app).get(path).set(auth(role));
+    assert.equal(image.status, 200);
+    assert.match(image.headers['content-type'], /image\/jpeg/);
+    assert.equal(image.headers['cache-control'], 'no-store');
+    assert.equal((await sharp(image.body).metadata()).format, 'jpeg');
+  }
+  assert.equal((await request(app).get(path)).status, 401);
+  assert.equal(
+    (
+      await request(app)
+        .get(path)
+        .set({ Authorization: `Bearer ${outsider.token}` })
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await request(app)
+        .get(`/api/reports/${reportId}/history/${events[0].id}/photo`)
+        .set(auth('coordinator'))
+    ).status,
+    404,
+  );
+  const [[{ count }]] = await pool.execute(
+    "SELECT COUNT(*) AS count FROM notifications WHERE user_id=? AND report_id=? AND message LIKE '%Progress photo added.%'",
+    [sessions.reporter.user.id, id],
+  );
+  assert.equal(count, 2);
+  await assert.rejects(
+    pool.execute('DELETE FROM report_progress_photos WHERE event_id=?', [events[0].id]),
+    { code: 'ER_TABLEACCESS_DENIED_ERROR' },
+  );
+});
 test('closed requests cannot be cancelled or edited', async () => {
   const r = await request(app)
     .post(`/api/reports/${reportId}/transitions`)

@@ -106,7 +106,7 @@ reportsRouter.post('/', allowRoles('reporter', 'coordinator'), async (req, res) 
       null,
       'Submitted',
       input.assisted ? 'Submitted with staff assistance.' : 'Report submitted.',
-      'report.create',
+      { action: 'report.create' },
     );
     return report;
   });
@@ -120,11 +120,28 @@ reportsRouter.get('/:id/photo', async (req, res) => {
   await audit(req.user.id, 'report.photo_access', 'report', id);
   res.type('image/jpeg').send(rows[0].image_data);
 });
+reportsRouter.get('/:id/history/:eventId/photo', async (req, res) => {
+  const id = uuid.parse(req.params.id);
+  const eventId = uuid.parse(req.params.eventId);
+  const scope = visibility(req.user);
+  const [[photo]] = await pool.execute(
+    `SELECT p.image_data FROM report_progress_photos p
+     JOIN status_history h ON h.id=p.event_id JOIN reports r ON r.id=h.report_id
+     WHERE r.id=? AND h.id=? AND ${scope.sql}`,
+    [id, eventId, ...scope.params],
+  );
+  if (!photo) throw new HttpError(404, 'Progress photo not found.');
+  await audit(req.user.id, 'report.progress_photo_access', 'report', id, { eventId });
+  res.type('image/jpeg').send(photo.image_data);
+});
 reportsRouter.get('/:id', async (req, res) => {
   const id = uuid.parse(req.params.id);
   const report = await getReport(id, req.user);
   const [history] = await pool.execute(
-    'SELECT h.*,u.name AS actor_name FROM status_history h JOIN users u ON u.id=h.actor_id WHERE report_id=? ORDER BY h.event_order',
+    `SELECT h.*,u.name AS actor_name,
+      EXISTS (SELECT 1 FROM report_progress_photos p WHERE p.event_id=h.id) AS has_photo
+     FROM status_history h JOIN users u ON u.id=h.actor_id
+     WHERE h.report_id=? ORDER BY h.event_order`,
     [id],
   );
   await audit(req.user.id, 'report.record_access', 'report', id);
@@ -168,13 +185,21 @@ reportsRouter.post('/:id/transitions', async (req, res) => {
   const input = z
     .object({
       status: z.enum(statuses),
-      note: z.string().trim().min(5).max(2000),
+      note: z.string().trim().max(2000).default(''),
+      photo: fields.shape.photo.refine((value) => value === undefined || value.length > 0),
       assigneeId: uuid.optional(),
       priority: z.enum(['Low', 'Normal', 'High']).optional(),
       version: z.number().int().positive(),
     })
     .strict()
     .parse(req.body);
+  if (input.photo && (req.user.role !== 'maintenance' || input.status !== 'In Progress')) {
+    throw new HttpError(
+      403,
+      'Photos can be added by assigned maintenance staff to progress updates.',
+    );
+  }
+  const photo = await preparePhoto(input.photo);
   await transaction(async (db) => {
     const report = await getReport(id, req.user, db, true);
     if (report.version !== input.version)
@@ -185,7 +210,12 @@ reportsRouter.post('/:id/transitions', async (req, res) => {
         : req.user.role;
     if (role === 'maintenance' && report.assignee_id !== req.user.id)
       throw new HttpError(403, 'Only the assigned maintenance person can update this work.');
-    validateTransition(role, report, input.status, input.assigneeId, input.note);
+    if (photo && report.status !== 'In Progress') {
+      throw new HttpError(409, 'Start work before adding a progress photo.');
+    }
+    validateTransition(role, report, input.status, input.assigneeId, input.note, {
+      hasPhoto: Boolean(photo),
+    });
     if (role !== 'coordinator' && (input.assigneeId || input.priority))
       throw new HttpError(403, 'Only coordinators can set assignment and priority.');
     if (input.assigneeId) {
@@ -206,14 +236,17 @@ reportsRouter.post('/:id/transitions', async (req, res) => {
       { ...report, assignee_id: assignee },
       report.status,
       input.status,
-      input.note,
+      input.note || 'Progress photo added.',
+      photo ? { action: 'report.progress_photo_added', photo } : {},
     );
     if (input.status === 'Closed' && report.equipment_id)
       await db.execute("UPDATE equipment SET condition_label='Operational' WHERE id=?", [
         report.equipment_id,
       ]);
   });
-  res.json({ message: `Report moved to ${input.status.toLowerCase()}.` });
+  res.json({
+    message: photo ? 'Progress photo added.' : `Report moved to ${input.status.toLowerCase()}.`,
+  });
 });
 async function validateReferences(db, input) {
   const [locations] = await db.execute('SELECT id FROM locations WHERE id=?', [input.locationId]);
