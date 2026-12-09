@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { MapPin, UserRound, CalendarDays, ClipboardCheck, Pencil, RefreshCw } from 'lucide-react';
 import QRCode from 'qrcode';
-import { ProgressPhoto, ProgressPhotoForm } from '../components/ProgressPhoto';
+import { ProgressPhoto } from '../components/ProgressPhoto';
 import { useAuth } from '../context/AuthContext';
 import { api, formatDate } from '../lib/api';
+import { photoTypes, readPhoto } from '../lib/photo';
 import {
   PageHeader,
   StatusBadge,
@@ -35,6 +36,8 @@ function ReportDetailContent({ id }) {
   const { user } = useAuth();
   const location = useLocation();
   const [photo, setPhoto] = useState('');
+  const [selectedAction, setSelectedAction] = useState('');
+  const [photoVersion, setPhotoVersion] = useState(null);
   const [data, setData] = useState(null),
     [staff, setStaff] = useState([]),
     [error, setError] = useState(''),
@@ -89,19 +92,17 @@ function ReportDetailContent({ id }) {
     event.preventDefault();
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form));
-    if (await saveTransition(values)) form.reset();
-  }
-  async function saveTransition(values) {
     setBusy(true);
     setError('');
     setSuccess('');
     try {
+      const attachment = values.photo?.size ? await readPhoto(values.photo) : null;
       const result = await api(`/reports/${id}/transitions`, {
         method: 'POST',
         body: {
           status: values.status,
           note: values.note,
-          ...(values.photo ? { photo: values.photo } : {}),
+          ...(attachment ? { photo: attachment } : {}),
           version: data.report.version,
           ...(values.status === 'Assigned' ? { assigneeId: values.assigneeId } : {}),
           ...(user.role === 'coordinator' && !['Cancelled', 'Submitted'].includes(values.status)
@@ -110,11 +111,12 @@ function ReportDetailContent({ id }) {
         },
       });
       setSuccess(result.message);
+      form.reset();
+      setSelectedAction('');
+      setPhotoVersion(null);
       setReload((n) => n + 1);
-      return true;
     } catch (e) {
       setError(e.message);
-      return false;
     } finally {
       setBusy(false);
     }
@@ -128,14 +130,17 @@ function ReportDetailContent({ id }) {
     );
   const { report, history } = data;
   const own = report.reporter_id === user.id;
-  const canPostProgressPhoto =
-    user.role === 'maintenance' &&
-    report.assignee_id === user.id &&
-    report.status === 'In Progress';
   const available = [
     ...(actions[user.role]?.[report.status] || []),
     ...(own && user.role !== 'reporter' ? actions.reporter[report.status] || [] : []),
   ];
+  const action = available.includes(selectedAction) ? selectedAction : available[0];
+  const canAttachPhoto =
+    user.role === 'maintenance' &&
+    report.assignee_id === user.id &&
+    report.status === 'In Progress' &&
+    action === 'In Progress';
+  const photoSelected = canAttachPhoto && photoVersion === report.version;
   return (
     <>
       <Link className="back-link" to="/app/reports">
@@ -250,7 +255,6 @@ function ReportDetailContent({ id }) {
           </section>
         </div>
         <aside className="detail-aside">
-          {canPostProgressPhoto && <ProgressPhotoForm busy={busy} onSave={saveTransition} />}
           {available.length > 0 ? (
             <form className="panel action-card" onSubmit={transition}>
               <h2>{user.role === 'reporter' ? 'Manage your report' : 'Next action'}</h2>
@@ -258,7 +262,16 @@ function ReportDetailContent({ id }) {
                 Changes are recorded in the timeline and shared with the reporter.
               </p>
               <Field label="Action">
-                <select name="status" required>
+                <select
+                  name="status"
+                  value={action}
+                  required
+                  disabled={busy}
+                  onChange={(event) => {
+                    setSelectedAction(event.target.value);
+                    setPhotoVersion(null);
+                  }}
+                >
                   {available.map((s) => (
                     <option value={s} key={s}>
                       {labels[s]}
@@ -292,14 +305,41 @@ function ReportDetailContent({ id }) {
                   </Field>
                 </>
               )}
-              <Field label="Update or repair notes">
+              {canAttachPhoto && (
+                <Field
+                  label="Progress photo (optional)"
+                  hint="JPEG, PNG, or WebP up to 2 MB. Keep faces and personal details out of the photo."
+                >
+                  <input
+                    key={report.version}
+                    name="photo"
+                    type="file"
+                    accept={photoTypes}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setPhotoVersion(event.target.files?.length ? report.version : null)
+                    }
+                  />
+                </Field>
+              )}
+              <Field
+                label={
+                  photoSelected ? 'Update or repair notes (optional)' : 'Update or repair notes'
+                }
+                hint={photoSelected ? 'These notes will appear as the photo caption.' : undefined}
+              >
                 <textarea
                   name="note"
                   rows={4}
-                  required
-                  minLength={5}
+                  required={!photoSelected}
+                  minLength={photoSelected ? undefined : 5}
                   maxLength={2000}
-                  placeholder="Explain the action or work completed…"
+                  disabled={busy}
+                  placeholder={
+                    photoSelected
+                      ? 'What does this photo show?'
+                      : 'Explain the action or work completed…'
+                  }
                 />
               </Field>
               <button className="button primary full-width" disabled={busy}>

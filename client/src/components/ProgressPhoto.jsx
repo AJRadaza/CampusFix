@@ -1,56 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Camera, Image, X } from 'lucide-react';
+import { Image, X } from 'lucide-react';
 import { api } from '../lib/api';
-import { photoTypes, readPhoto } from '../lib/photo';
-import { ErrorMessage, Field, Loading } from './UI';
-
-export function ProgressPhotoForm({ busy, onSave }) {
-  const [error, setError] = useState('');
-  const [reading, setReading] = useState(false);
-
-  async function submit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const file = values.get('photo');
-    setError('');
-    setReading(true);
-    try {
-      const photo = await readPhoto(file);
-      const saved = await onSave({ status: 'In Progress', note: values.get('caption'), photo });
-      if (saved) form.reset();
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setReading(false);
-    }
-  }
-
-  return (
-    <form className="panel action-card" onSubmit={submit}>
-      <h2>Photo update</h2>
-      <Field
-        label="Progress photo"
-        hint="JPEG, PNG, or WebP up to 2 MB. Keep faces and personal details out of the photo."
-      >
-        <input name="photo" type="file" accept={photoTypes} required />
-      </Field>
-      <Field label="Caption (optional)">
-        <textarea
-          name="caption"
-          rows={2}
-          maxLength={2000}
-          placeholder="What does this photo show?"
-        />
-      </Field>
-      <ErrorMessage message={error} />
-      <button className="button primary full-width" disabled={busy || reading}>
-        <Camera size={17} aria-hidden="true" />
-        {reading ? 'Posting…' : 'Post photo update'}
-      </button>
-    </form>
-  );
-}
+import { ErrorMessage, Loading } from './UI';
 
 function ProgressImage({ reportId, eventId }) {
   const [src, setSrc] = useState('');

@@ -94,7 +94,7 @@ Sources are in `docs/dbms/`. With Python's ReportLab, Pillow and pypdf dependenc
 
 Submitted → Under Review → Assigned → In Progress → Resolved → Closed.
 
-Needs Information returns to Submitted after reporter correction. Coordinators may reject a report under review. Reporters may cancel before assignment. Maintenance personnel can update only assigned work. A coordinator must verify a resolved repair before closing it. Closed, rejected and cancelled records are final in this release. While work is In Progress, the assigned technician can post a photo with an optional caption. Users with report access can open the photo from its timeline entry.
+Needs Information returns to Submitted after reporter correction. Coordinators may reject a report under review. Reporters may cancel before assignment. Maintenance personnel can update only assigned work. A coordinator must verify a resolved repair before closing it. Closed, rejected and cancelled records are final in this release. While work is In Progress, the assigned technician can attach a progress photo under **Next action**. Notes are optional with a photo and appear as its caption. Users with report access can open the photo from its timeline entry.
 
 ## Password reset
 
