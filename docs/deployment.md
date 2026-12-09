@@ -97,3 +97,5 @@ The assistant works with built-in guidance and live MySQL data. To enable Gemini
 Gemini receives the selected question type, status, public workflow rules and available transitions. Queue counts are eligible only when every counted report is a configured fictional record. No user-entered text, report reference, personal identifier or photo goes to Gemini. Keep the key off the client and out of Git, and use Railway CLI stdin to store it. The API writes only question type and response source to the assistant audit event, alongside normal audit metadata.
 
 For a live check, open a configured fictional report with an approved demo account. Select **Ask about this report** and confirm the status matches the report and the answer says **Gemini explanation**. If the label is **CampusFix guidance**, the backend used its built-in fallback.
+
+Gemini Flash-Lite was activated and tested on 9 December 2026. Railway deployment `f82cbd0b-635e-4d71-9479-c77d0e202357` returned a Gemini explanation for the approved fictional report and built-in guidance for a separate report. See `docs/hosted-verification.json` for the verification record.

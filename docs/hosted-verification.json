@@ -79,6 +79,22 @@
       "Edge redirected anonymous assistant access to login",
       "Edge showed the updated Gemini privacy notice"
     ],
-    "geminiLiveTest": "Pending free-tier API key configuration"
+    "geminiLiveTest": {
+      "verifiedAt": "2026-12-09T12:59:34.817Z",
+      "status": "passed",
+      "model": "gemini-3.5-flash-lite",
+      "apiDeploymentId": "f82cbd0b-635e-4d71-9479-c77d0e202357",
+      "demoScope": {
+        "accounts": 3,
+        "fictionalReports": 1
+      },
+      "checks": [
+        "MySQL health connected",
+        "Hosted report facts matched the current Closed record",
+        "Hosted result was labeled Gemini and explained the recorded status",
+        "A report outside the demo list used CampusFix guidance",
+        "Queue totals verified for all three roles"
+      ]
+    }
   }
 }
