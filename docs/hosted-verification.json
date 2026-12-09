@@ -63,5 +63,22 @@
       "MYSQLDATABASE"
     ],
     "databaseRestartRequired": false
+  },
+  "assistantRelease": {
+    "verifiedAt": "2026-12-09T12:48:42.369Z",
+    "sourceCommit": "9cc8c0d2b3ad251fb419987c1ecfafeb2fb45e76",
+    "apiDeploymentId": "b272de6d-9e86-4fe7-9d85-a6f18fe7d76f",
+    "frontendDeploymentId": "dpl_AJ6DSAtNLm7PrewKwByrKkbgN6Wk",
+    "githubActionsRun": "https://github.com/AJRadaza/CampusFix/actions/runs/48305249381",
+    "checks": [
+      "Hosted API connected to MySQL",
+      "Anonymous assistant access rejected",
+      "Live report status matched the source record",
+      "Built-in guidance responded",
+      "Queue totals checked for all three roles",
+      "Edge redirected anonymous assistant access to login",
+      "Edge showed the updated Gemini privacy notice"
+    ],
+    "geminiLiveTest": "Pending free-tier API key configuration"
   }
 }
