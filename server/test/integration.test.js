@@ -495,6 +495,81 @@ test('timestamps round-trip in UTC regardless of the server system zone', async 
   const created = new Date(row.body.report.created_at.replace(' ', 'T') + 'Z');
   assert.ok(Math.abs(Date.now() - created.getTime()) < 60000);
 });
+test('coordinators can change staff roles with session revocation and assignment protection', async () => {
+  const email = 'role-management@example.test';
+  const password = process.env.DEMO_PASSWORD;
+  const registered = await request(app).post('/api/auth/register').send({
+    name: 'Fictional Role Test',
+    email,
+    password,
+    consent: true,
+  });
+  assert.equal(registered.status, 201);
+  const target = registered.body.user;
+  const path = `/api/staff/accounts/${target.id}/role`;
+  const lookup = (role, value) =>
+    request(app).post('/api/staff/accounts/lookup').set(auth(role)).send({ email: value });
+  const patch = (role, expectedRole, headers = auth('coordinator'), endpoint = path) =>
+    request(app).patch(endpoint).set(headers).send({ role, expectedRole });
+
+  assert.equal((await lookup('reporter', email)).status, 403);
+  assert.equal((await lookup('maintenance', email)).status, 403);
+  assert.equal((await lookup('coordinator', 'coordinator@campusfix.test')).status, 404);
+  const found = await lookup('coordinator', email.toUpperCase());
+  assert.deepEqual(found.body.account, {
+    id: target.id,
+    name: target.name,
+    email,
+    role: 'reporter',
+  });
+  assert.equal((await patch('maintenance', 'reporter', auth('reporter'))).status, 403);
+  assert.equal((await patch('coordinator', 'reporter')).status, 400);
+  assert.equal(
+    (
+      await patch(
+        'maintenance',
+        'reporter',
+        auth('coordinator'),
+        `/api/staff/accounts/${sessions.coordinator.user.id}/role`,
+      )
+    ).status,
+    403,
+  );
+
+  const promoted = await patch('maintenance', 'reporter');
+  assert.equal(promoted.status, 200);
+  assert.equal(promoted.body.account.role, 'maintenance');
+  assert.equal((await patch('maintenance', 'reporter')).status, 409);
+  const oldAuth = { Authorization: `Bearer ${registered.body.token}` };
+  assert.equal((await request(app).get('/api/auth/me').set(oldAuth)).status, 401);
+  const login = await request(app).post('/api/auth/login').send({ email, password });
+  assert.equal(login.body.user.role, 'maintenance');
+  const freshAuth = { Authorization: `Bearer ${login.body.token}` };
+  assert.equal((await patch('reporter', 'maintenance', freshAuth)).status, 403);
+
+  const report = await request(app).post('/api/reports').set(auth('reporter')).send(payload());
+  assert.equal(report.status, 201);
+  const transition = (status, version, extra = {}) =>
+    request(app)
+      .post(`/api/reports/${report.body.id}/transitions`)
+      .set(auth('coordinator'))
+      .send({ status, version, note: 'Fictional assignment check.', ...extra });
+  assert.equal((await transition('Under Review', 1)).status, 200);
+  assert.equal((await transition('Assigned', 2, { assigneeId: target.id })).status, 200);
+  assert.equal((await patch('reporter', 'maintenance')).status, 409);
+  assert.equal(
+    (await transition('Assigned', 3, { assigneeId: sessions.maintenance.user.id })).status,
+    200,
+  );
+  const demoted = await patch('reporter', 'maintenance');
+  assert.equal(demoted.body.account.role, 'reporter');
+  assert.equal((await request(app).get('/api/auth/me').set(freshAuth)).status, 401);
+  const [[{ count }]] = await pool.execute(
+    "SELECT COUNT(*) AS count FROM audit_logs WHERE action='user.role_changed' AND actor_id=? AND entity_id=?",
+    [sessions.coordinator.user.id, target.id],
+  );
+  assert.equal(count, 2);
+});
 test('logout revokes the bearer token immediately', async () => {
   const r = await request(app).post('/api/auth/logout').set(auth('reporter'));
   assert.equal(r.status, 204);

@@ -13,6 +13,7 @@ import { Notifications } from './pages/Notifications';
 import { Equipment } from './pages/Equipment';
 import { Analytics } from './pages/Analytics';
 import { Audit } from './pages/Audit';
+import { StaffAccounts } from './pages/StaffAccounts';
 import { Profile } from './pages/Profile';
 import Assistant from './pages/Assistant';
 import { Help } from './pages/Help';
@@ -78,6 +79,7 @@ function App() {
                 </Route>
                 <Route element={<Protected roles={['coordinator']} />}>
                   <Route path="analytics" element={<Analytics />} />
+                  <Route path="staff" element={<StaffAccounts />} />
                   <Route path="audit" element={<Audit />} />
                 </Route>
               </Route>

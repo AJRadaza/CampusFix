@@ -22,7 +22,7 @@ Local fictional accounts:
 | Coordinator | coordinator@campusfix.test |
 | Maintenance | maintenance@campusfix.test |
 
-The generated local password is in **`.local/demo-accounts.txt`**, readable only by your macOS account and ignored by Git. Do not publish it. Production accounts must be provisioned separately. Registration always creates a reporter.
+The generated local password is in **`.local/demo-accounts.txt`**, readable only by your macOS account and ignored by Git. Do not publish it. Registration creates a Reporter account. A coordinator can use **Staff accounts** to give a registered teammate Maintenance access or switch them back to Reporter after their open assignments are cleared.
 
 Sessions stay in browser memory and expire after two hours. Refreshing or closing the tab signs out the user. This is deliberate for shared devices; it also means a refresh loses unsaved form state.
 

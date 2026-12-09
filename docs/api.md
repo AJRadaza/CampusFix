@@ -16,6 +16,8 @@ Roles: **R** reporter, **C** coordinator, **M** maintenance. Ownership/assignmen
 | PATCH  | /auth/profile            | R C M                   | Update own name only                                   |
 | GET    | /catalog                 | R C M                   | Four categories and campus locations                   |
 | GET    | /staff                   | C                       | Active/inactive names and role directory               |
+| POST   | /staff/accounts/lookup   | C                       | Find an active Reporter or Maintenance account by exact email |
+| PATCH  | /staff/accounts/:id/role | C                       | Switch between Reporter and Maintenance |
 | GET    | /reports                 | R C M                   | Authorized scope, search/status/category/page          |
 | POST   | /reports                 | R C                     | Create; C may assist an existing reporter              |
 | GET    | /reports/:id             | Owner, C, assigned M    | Details and visible history; audit access              |
@@ -120,3 +122,15 @@ same people as a status update. The report stays In Progress. Each entry retains
 own re-encoded JPEG. The report detail response indicates attachments with
 `history[].has_photo`. Download the JPEG from
 `GET /reports/:id/history/:eventId/photo` with an authorized session.
+
+
+## Staff account roles
+
+Register normally to create a Reporter account. Coordinators can look up the
+registered email using `POST /staff/accounts/lookup` with `{ "email": "tech@example.test" }`.
+Set the new role on `PATCH /staff/accounts/:id/role` with
+`{ "role": "maintenance", "expectedRole": "reporter" }` or the reverse.
+The expected role protects against stale changes. Maintenance accounts with open
+assignments must have the work reassigned or closed before they can switch to Reporter.
+A successful change is audited and revokes the account's active sessions. Only a
+database administrator can manage Coordinator roles.

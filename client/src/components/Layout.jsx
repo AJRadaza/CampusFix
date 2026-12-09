@@ -14,6 +14,7 @@ import {
   LifeBuoy,
   MessageCircle,
   UserRound,
+  UsersRound,
   Leaf,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -63,6 +64,7 @@ export default function Layout() {
     ...(user.role !== 'reporter' ? [['/app/equipment', Package, 'Equipment']] : []),
     ...(user.role === 'coordinator'
       ? [
+          ['/app/staff', UsersRound, 'Staff accounts'],
           ['/app/analytics', ChartNoAxesCombined, 'Analytics'],
           ['/app/audit', ShieldCheck, 'Audit trail'],
         ]

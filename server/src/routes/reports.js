@@ -220,7 +220,7 @@ reportsRouter.post('/:id/transitions', async (req, res) => {
       throw new HttpError(403, 'Only coordinators can set assignment and priority.');
     if (input.assigneeId) {
       const [staff] = await db.execute(
-        "SELECT id FROM users WHERE id=? AND role_id='maintenance' AND active=TRUE",
+        "SELECT id FROM users WHERE id=? AND role_id='maintenance' AND active=TRUE FOR SHARE",
         [input.assigneeId],
       );
       if (!staff.length) throw new HttpError(400, 'Select active maintenance personnel.');

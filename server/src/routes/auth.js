@@ -69,8 +69,14 @@ authRouter.post('/login', limiter, async (req, res) => {
     throw new HttpError(401, 'Email or password is incorrect.');
   }
   const result = await transaction(async (db) => {
-    await audit(user.id, 'auth.login', 'user', user.id, null, db);
-    return createSession(user, db);
+    // Recheck access after bcrypt and serialize session creation with role changes.
+    const [[current]] = await db.execute(
+      'SELECT id,name,email,role_id FROM users WHERE id=? AND password_hash=? AND active=TRUE FOR SHARE',
+      [user.id, user.password_hash],
+    );
+    if (!current) throw new HttpError(401, 'Email or password is incorrect.');
+    await audit(current.id, 'auth.login', 'user', current.id, null, db);
+    return createSession(current, db);
   });
   res.json(result);
 });
