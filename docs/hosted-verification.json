@@ -96,5 +96,21 @@
         "Queue totals verified for all three roles"
       ]
     }
+  },
+  "maintenancePhotoRelease": {
+    "verifiedAt": "2026-12-09T13:17:40.523Z",
+    "sourceCommit": "2c7ad7067dbad2b87a06d7dcf6e5b5e120b1b25a",
+    "apiDeploymentId": "abf369e9-51a1-44ee-bbd6-9061dfc23616",
+    "frontendDeploymentId": "dpl_6ikhCUyfdZuHtWn1KtzJ3NZmuRYF",
+    "githubActionsRun": "https://github.com/AJRadaza/CampusFix/actions/runs/48310427645",
+    "fictionalFixtureReference": "CF-A51131069D",
+    "checks": [
+      "Assigned maintenance posted a synthetic photo without a caption",
+      "Status stayed In Progress and the entry appeared on the reporter timeline",
+      "Authorized retrieval returned a re-encoded JPEG and blocked anonymous access",
+      "Photo stayed available to authorized viewers after closure",
+      "Public completion verification excluded the photo",
+      "Gemini returned an explanation for the existing approved demo report after deployment"
+    ]
   }
 }
