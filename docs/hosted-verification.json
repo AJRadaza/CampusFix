@@ -112,5 +112,30 @@
       "Public completion verification excluded the photo",
       "Gemini returned an explanation for the existing approved demo report after deployment"
     ]
+  },
+  "staffAccountsRelease": {
+    "verifiedAt": "2026-12-09T13:26:52.484Z",
+    "sourceCommit": "545d724272effdd11dcb29bef821a42c9e84823f",
+    "apiDeploymentId": "23ac47e4-b634-4fb5-a89e-515474c8c655",
+    "frontendDeploymentId": "dpl_E2uYN2us7YrFuF1J6MfYQJPKrQMf",
+    "githubActionsRun": "https://github.com/AJRadaza/CampusFix/actions/runs/48312248631",
+    "checks": [
+      "Promoted and reverted a fictional staff account through the hosted coordinator API",
+      "Reporter access was denied",
+      "Changing role revoked existing sessions",
+      "Both role changes appeared in the audit log"
+    ]
+  },
+  "profilePicturesRelease": {
+    "verifiedAt": "2026-12-09T13:35:08.888Z",
+    "sourceCommit": "9b21081e4e858b764ca1646861927528cddb16d7",
+    "apiDeploymentId": "9a8fea8f-a9c9-4836-a2a0-7aee47c9a0b6",
+    "frontendDeploymentId": "dpl_FYJUMyohGtXrHmpicFJ55NWZn7iQ",
+    "githubActionsRun": "https://github.com/AJRadaza/CampusFix/actions/runs/48313729589",
+    "checks": [
+      "Uploaded and resized a synthetic profile picture",
+      "Replaced and removed the picture",
+      "Verified that the picture endpoint was private to its signed-in owner"
+    ]
   }
 }
